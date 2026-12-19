@@ -42,9 +42,10 @@ Real rendering, codec, store logic, UI design or marketing content.
 - **Inbox:** —
 - **State:** in progress (Integrator session on `migration/main`)
 - **Spike outcomes:** prerender: — · cf: — · CSS Modules: —
-- **Done:** WS0-01, WS0-02
+- **Done:** WS0-01, WS0-02, WS0-03
 - **Deviations:**
   - WS0-01: `rg -i astro` also matches comments in `scripts/orchestrator/` (human-owned, not edited) and the `CONTEXT.md` glossary, which WS0-19 rewrites.
   - WS0-02: Montserrat ships as **two** variable WOFF2 files (`montserrat-latin-wght.woff2` 30 KB, `montserrat-latin-ext-wght.woff2` 60 KB) selected by `unicode-range`, rather than one combined 78 KB file, so English pages load only the latin file. The weight axis is limited to 300–600 (legacy loaded 300/400/600; a 700 request resolves to 600, as it did with Google Fonts).
+  - WS0-03: toolchain pinned at `vite-plus` **1.11.1** (Vite 8.4.4 via `@voidzero-dev/vite-plus-core@8.4.4001`, Vitest 5.1.2, Oxlint 1.98.0, Oxfmt 0.83.0, tsrs 7.1.0-rc.5), Node **26.15.1** (`.node-version`), pnpm **12.30.1** (`packageManager`), TypeScript **7.1** (native). `vite` is overridden to the Vite+ core through the pnpm catalog, as `vp create` sets it up, so third-party Vite plugins resolve the same Vite.
 - **Requests:** —
 - **Follow-ups:** —
