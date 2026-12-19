@@ -9,7 +9,7 @@ produces **the same pixels and the same zip**, except for the listed [FIX]es. Ev
 |---|---|---|---|
 | Unit (domain, stores, codec, zip naming, scripts) | `vp test`, project `unit` (Node) | every PR | WS1/WS2 |
 | Canvas parity vs legacy oracle | `vp test`, project `browser` (Vitest browser mode, Playwright Chromium) | every PR | WS1 |
-| Format parity vs moment (oracle only) | `vp test`, project `unit` | every PR (tiers A/B), nightly (all) | WS1 |
+| Format parity vs moment (oracle only) | `vp test`, project `browser` (`tests/legacy-oracle/`) | every PR (tiers A/B), nightly (all) | WS1 |
 | Component behaviour | `vp test`, project `browser` (+ `vitest-browser-react` or equivalent) | every PR | WS3/WS5 |
 | Build output and SEO | Node test over the build output (ADR-011) after `vp build` | every PR | WS4 |
 | E2E user flows | Playwright (`pnpm e2e`) against `vp preview`; later against staging | every PR (smoke), nightly (full), pre-cutover (staging) | WS6 |
@@ -56,8 +56,9 @@ Use only generic font families in pixel fixtures, so that oracle and new code re
 
 ## 4. Format parity (differential against moment)
 
-`src/domain/format/format.parity.browser.test.ts` runs in the **browser** project (Chromium), because Node ships its own ICU/CLDR
-version, which can differ from the browsers'. Pinned diffs must come from the engine users actually run. It loops over:
+`tests/legacy-oracle/format-parity.test.ts` runs in the **browser** project (Chromium), because Node ships its own ICU/CLDR
+version, which can differ from the browsers'. It lives beside the oracle because it imports moment, which `src/` may never import, not even in a test
+(lint and `check-architecture`, WS0-15). Pinned diffs must come from the engine users actually run. It loops over:
 
 ```
 for locale of supportedLocales                 // the 435 legacy codes, normalised

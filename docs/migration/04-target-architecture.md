@@ -428,8 +428,8 @@ export default defineConfig({
   },
   test: {
     projects: [
-      { test: { name: 'unit', environment: 'node', include: ['src/domain/**/*.test.ts', 'src/store/**/*.test.ts', 'src/render/**/*.node.test.ts', 'scripts/**/*.test.ts'],
-                exclude: ['**/*.browser.test.ts'] } },   // e.g. format.parity.browser.test.ts must run in Chromium (07 §4)
+      { test: { name: 'unit', environment: 'node', include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
+                exclude: ['**/*.browser.test.ts'] } },   // a .ts test runs in Node unless it's *.browser.test.ts (WS0-12)
       { test: { name: 'browser', include: ['src/**/*.test.tsx', 'src/**/*.browser.test.ts', 'tests/legacy-oracle/**/*.test.ts'],
                 browser: { enabled: true, /* Playwright provider per Vite+ docs */ instances: [{ browser: 'chromium' }] } } }
     ]

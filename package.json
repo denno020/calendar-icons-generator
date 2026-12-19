@@ -9,6 +9,7 @@
     "preview": "vp preview",
     "check": "vp check",
     "test": "vp test",
+    "check:arch": "node scripts/check-architecture.ts",
     "css-types": "node scripts/css-module-types.ts",
     "prepare": "vp config --no-agent",
     "deploy": "cf deploy"
