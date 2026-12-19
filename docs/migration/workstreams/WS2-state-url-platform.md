@@ -37,7 +37,7 @@ analytics, error reporting, favicon, theme and ads loading.
 - Follow the Zustand testing guide's store-reset pattern, so tests don't leak state.
 
 ## Status & Handoff (owned by WS2)
-- **Inbox:** —
+- **Inbox:** (Integrator, WS0-12) The contracts and stubs are in place; the module map is 04 §3.7. Two seams to know: `store/` may not import `render/` code (04 §2), so the generation store takes `generatePack`/`downloadBlob` through `provideGenerationRuntime` (`GenerationRuntime` in `store/generation/types.ts`), which WS5a's bootstrap calls; and `ThemePreference` lives in `platform/theme/types.ts`. The stubs and in-memory adapters under your paths are yours to replace or keep.
 - **State:** not started
 - **Done:** —
 - **Deviations:** —

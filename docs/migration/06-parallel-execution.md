@@ -39,7 +39,8 @@ An agent may create or modify files **only** in its paths. If it needs to change
 | Path | Owner |
 |---|---|
 | `package.json`, lockfile, `vite.config.ts`, `tsconfig*.json`, `components.json`, `.github/` or CI, `cloudflare.config.ts`, `src/styles/globals.css` (imports + Tailwind setup + `@font-face` only) | **Integrator** |
-| `src/domain/**/types.ts`, `src/store/**/types.ts`, `src/platform/**/types.ts`, `src/render/**/types.ts`, `src/marketing/routes.ts` (type only) | **Integrator** (contracts) |
+| `src/domain/**/types.ts`, `src/store/**/types.ts`, `src/platform/**/types.ts`, `src/render/**/types.ts` (including `src/render/types.ts`), `src/marketing/types.ts` (04 §3.7), `tests/contracts/**` | **Integrator** (contracts) |
+| `src/config/**` (app constants, env typing), `src/utils/yield-to-main.ts` | **Integrator** |
 | `src/domain/calendar/**`, `src/domain/format/**`, `src/render/**`, `tests/legacy-oracle/**` | **WS1** |
 | `src/domain/design/**` (except types), `src/store/**`, `src/platform/**` | **WS2** |
 | `src/components/ui/**`, `src/components/kokonutui/**`, `src/components/shared/**`, `src/lib/**`, `src/styles/theme.css` (tokens, light/dark), `dev/playground.html` + `src/entries/playground.client.tsx` | **WS3** |
@@ -129,7 +130,7 @@ An agent may create or modify files **only** in its paths. If it needs to change
 
 | WS | Lead session | Branch | Phase | State | Last merged PR | Blockers |
 |---|---|---|---|---|---|---|
-| WS0 | Integrator | `migration/main` | 0 | in progress (WS0-01…11 done) | — | — (OQ-1/2/4/6/11/12 answered) |
+| WS0 | Integrator | `migration/main` | 0 | in progress (WS0-01…12 done) | — | — (OQ-1/2/4/6/11/12 answered) |
 | WS1 | — | `ws/1-rendering` | 1 | not started | — | G0 |
 | WS2 | — | `ws/2-state-platform` | 1 | not started | — | G0 |
 | WS3 | — | `ws/3-design-system` | 1 | not started | — | G0 |

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { cloudflare } from '@cloudflare/vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
@@ -7,13 +8,39 @@ import { playwright } from 'vite-plus/test/browser-playwright';
 import { BANNED_PACKAGES } from './scripts/banned-packages.ts';
 import { cssModuleTypes } from './scripts/css-module-types.ts';
 
+const { version } = JSON.parse(
+  readFileSync(new URL('./package.json', import.meta.url), 'utf8')
+) as {
+  version: string;
+};
+
 export default defineConfig({
   // Tailwind is here only for the vendored shadcn/Kokonut components (ADR-014).
   // cssModuleTypes rewrites X.module.css.d.ts when a CSS module changes in dev (ADR-014, WS0-10).
   plugins: [react(), tailwindcss(), cloudflare(), cssModuleTypes()],
+  // src/config/app-config.ts reads it (declared in src/config/env.d.ts).
+  define: { __APP_VERSION__: JSON.stringify(version) },
   resolve: {
     // Must match "paths" in tsconfig.json (WS0-04).
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) }
+  },
+  optimizeDeps: {
+    // Pre-bundle the runtime packages up front. Otherwise the first browser-test run on a cold cache (CI) discovers them
+    // one by one and reloads mid-run, which Vitest warns can make tests flaky.
+    include: [
+      'class-variance-authority',
+      'client-zip',
+      'clsx',
+      'cmdk',
+      'cn',
+      'lucide-react',
+      'motion/react',
+      'radix-ui',
+      'react-colorful',
+      'react-dom/client',
+      'sonner',
+      'zustand'
+    ]
   },
   css: {
     // ADR-014: Lightning CSS compiles CSS Modules (and lowers nesting). The pattern must stay fixed so the prerendered HTML
@@ -35,13 +62,8 @@ export default defineConfig({
         test: {
           name: 'unit',
           environment: 'node',
-          include: [
-            'src/domain/**/*.test.ts',
-            'src/store/**/*.test.ts',
-            'src/utils/**/*.test.ts',
-            'src/render/**/*.node.test.ts',
-            'scripts/**/*.test.ts'
-          ],
+          // Every .ts test runs in Node unless it's named *.browser.test.ts (canvas, DOM, Intl as browsers ship it).
+          include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
           exclude: ['**/*.browser.test.ts', 'scripts/orchestrator/**']
         }
       },
@@ -52,6 +74,7 @@ export default defineConfig({
           include: [
             'src/**/*.test.tsx',
             'src/**/*.browser.test.ts',
+            'tests/contracts/**/*.test.ts',
             'tests/css-modules/**/*.test.tsx',
             'tests/legacy-oracle/**/*.test.ts'
           ],

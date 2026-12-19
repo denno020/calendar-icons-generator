@@ -115,6 +115,10 @@ graph LR
 
 `render/*` and `platform/*` may also import `utils`.
 
+`store/*` may also `import type` from `render/types.ts`, because `GenerationState` exposes `GenerateProgress`. It never imports render
+code: the generation store gets `generatePack` and `downloadBlob` through `provideGenerationRuntime` (§3.4), which the designer bootstrap
+calls before the first render, and its tests pass fakes. That keeps the stores runnable in Node.
+
 ### 2.1 Imports and exports (ADR-008)
 
 | Rule | Example | Enforced by |
@@ -268,6 +272,40 @@ export type StaticRoute = {
   readonly render: () => React.ReactNode;
 };
 ```
+
+### 3.7 Where the contracts and stubs live (WS0-12)
+
+The sketches above are committed as `types.ts` files, which the Integrator owns (06 §3). Each one also declares the **signature type** of
+every contract function (`DecodeDesign`, `PaintIcon`, `GeneratePack`, …), and the implementing module annotates its export with it
+(`export const decodeDesign: DecodeDesign = …`). A stream therefore can't change a signature without touching the frozen `types.ts`.
+Stubs carry a `// STUB(WSx)` marker naming the stream that replaces them (`rg -n 'STUB\(WS' src`).
+
+| Contract (`types.ts`) | Implementation (named export) | Phase-0 state | Replaced by |
+|---|---|---|---|
+| `domain/design/types.ts` | `defaults.ts` `DEFAULT_DESIGN` | **real** (02 §1) | — |
+| | `constraints.ts` `normalizeDesign` · `codec.ts` `decodeDesign`, `encodeDesign` | stub: identity · defaults · `v=2` only | WS2 |
+| `domain/calendar/types.ts` (`CalendarDate`, `Weekday`, `IsoDate`, `IconSpec`, …) | `calendar-date.ts` `addDays`, `addMonths`, `dayOfWeek`, `toUtcInstant`, `toIsoDate` · `icon-sets.ts` `iconSetFor`, `previewSetFor` | stub (works, no blanks) | WS1 |
+| `domain/format/types.ts` | `formatter.ts` `createFormatter` · `locale.ts` `normalizeLocale`, `supportedLocales` | stub: English only | WS1 |
+| `render/painter/types.ts` | `painter-options.ts` `toPainterOptions` · `paint-icon.ts` `paintIcon` | stub: grey square + date | WS1 |
+| `render/types.ts` (`GenerateRequest`, `GenerateProgress`, `GenerateResult`) | `generate-pack.ts` `generatePack` · `download.ts` `downloadBlob` | stub: empty zip · no-op | WS1 |
+| `store/design/types.ts` | `store/design/useDesignStore.ts` `useDesignStore` | stub (working actions) | WS2 |
+| `store/preferences/types.ts` | `store/preferences/usePreferencesStore.ts` `usePreferencesStore` | stub (not persisted) | WS2 |
+| `store/fonts/types.ts` | `store/fonts/useFontsStore.ts` `useFontsStore` · `store/fonts/selectors.ts` `selectAvailableFonts` | stub (no detection) | WS2 |
+| `store/generation/types.ts` (+ `GenerationRuntime`) | `store/generation/useGenerationStore.ts` `useGenerationStore`, `provideGenerationRuntime` | stub | WS2 |
+| `platform/storage/types.ts` | `storage.ts` `storage` (stub: memory) · `memory-storage.ts` `createMemoryStorage` (real) | | WS2 |
+| `platform/clipboard/types.ts` | `clipboard.ts` `clipboard` (stub: memory) · `memory-clipboard.ts` `createMemoryClipboard` (real) | | WS2 |
+| `platform/font-detection/types.ts` | `font-detection.ts` `fontDetector` (stub: generic families) · `memory-font-detector.ts` (real) | | WS2 |
+| `platform/analytics/types.ts` (`EventName`, `EventParams`, `TimingName`) | `analytics.ts` `analytics` (stub: drops events) · `memory-analytics.ts` (real) | | WS2 |
+| `platform/errors/types.ts` | `errors.ts` `errorReporter` (stub: console) · `memory-error-reporter.ts` (real) | | WS2 |
+| `platform/mailchimp/types.ts` | `mailchimp.ts` `subscribe` | stub: always ok | WS2 |
+| `platform/theme/types.ts` (`ThemePreference`, `ApplyTheme`) | `theme.ts` `applyTheme` | stub: no OS listener | WS2 |
+| `platform/favicon/types.ts` | `favicon.ts` `canvasToFavicon` | stub: no-op | WS2 |
+| `platform/ads/types.ts` | `ads.ts` `loadAdSense`, `pushSlot` | stub: no-op | WS2 |
+| `marketing/types.ts` (`StaticRoute`) | `marketing/routes.ts` `routes` | stub: `/` and `/updates/` | WS4 |
+| — | `utils/yield-to-main.ts` `yieldToMain` · `config/app-config.ts` (version, origin, env IDs, AdSense IDs) | **real** | — |
+
+`ThemePreference` lives in `platform/theme/types.ts`, not with the stores, because `applyTheme` needs it and `platform/` must not import
+`store/`. `tests/contracts/stubs.browser.test.ts` runs the seams together; it stays green as the streams replace the stubs.
 
 ## 4. Runtime flows
 
