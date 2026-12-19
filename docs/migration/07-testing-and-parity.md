@@ -21,6 +21,8 @@ produces **the same pixels and the same zip**, except for the listed [FIX]es. Ev
 
 - `CanvasPainter.legacy.js` is a **byte-for-byte copy** of legacy `src/utilities/CanvasPainter.js`, with only the import path changed. Its
   moment import resolves to the dev-dependency `moment/min/moment-with-locales`. Never edit it except to update the import.
+  It imports legacy `displayDefaults`, which is copied verbatim alongside as `displayDefaults.legacy.js`. `legacy-painter.test.ts` (WS0-14)
+  fails if the painter drifts from the legacy file (a SHA-256 of the file with its original import restored).
 - `legacy-options.js` replicates legacy **hydration plus option building**. It takes a raw query record and produces the painter options
   the legacy app would have produced: migrations (02 §8), the `parseFloat || default` rules, the **percent→factor effect** (02 §2), and the
   `borderRadius === 20 → 0` mapping. It's ported from `useStore` talons, `DateIcon` and `useGenerate` with no logic changes.

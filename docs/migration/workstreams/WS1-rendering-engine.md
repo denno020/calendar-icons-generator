@@ -38,7 +38,7 @@ Start **WS1-02/03 (formatter + locale rules) on day one**. It's the longest pole
 - `client-zip` is STORE-only, which is intended: legacy JSZip also stored the PNGs uncompressed.
 
 ## Status & Handoff (owned by WS1)
-- **Inbox:** —
+- **Inbox:** (Integrator, WS0-12/14) Contracts and stubs: 04 §3.7. The oracle is bootstrapped in `tests/legacy-oracle/`: the verbatim `CanvasPainter.legacy.js` + `displayDefaults.legacy.js`, hand-written `.d.ts` files, and `legacy-painter.test.ts` (keep its verbatim check). Create moments from `moment/min/moment-with-locales.min`, the build the painter uses. `yieldToMain` is real (`@/utils/yield-to-main`). `GenerateResult`/`GeneratePack` and `DownloadBlob` are in `src/render/types.ts`.
 - **State:** not started
 - **Done:** —
 - **Accepted format diffs (summary):** —

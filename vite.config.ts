@@ -104,6 +104,9 @@ export default defineConfig({
       'typescript/consistent-type-imports': 'error',
       'typescript/no-floating-promises': 'error',
       'typescript/no-misused-promises': 'error',
+      // Off: it assumes every `.slice()` returns an array, and its autofix (run by `vp check --fix` and the pre-commit hook)
+      // rewrote `[...typedArray.slice()]` and `[...string.slice()]` into code that doesn't type-check (WS0-13).
+      'unicorn/no-useless-spread': 'off',
       // Vitest APIs come from vite-plus/test, never from vitest (CLAUDE.md traps).
       'vite-plus/prefer-vite-plus-imports': 'error',
       // ADR-008: anything outside the current folder goes through @/, never ../
