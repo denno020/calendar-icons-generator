@@ -40,14 +40,17 @@ Real rendering, codec, store logic, UI design or marketing content.
 
 ## Status & Handoff (owned by the Integrator)
 - **Inbox:** —
-- **State:** in progress (Integrator session on `migration/main`). **Next: WS0-08** (prerender spike), then WS0-10, WS0-11…WS0-20. WS0-09 (cf) needs a Cloudflare login: check `cf` auth when you reach it, and if it isn't authenticated, do the rest first and finish "blocked".
+- **State:** in progress (Integrator session on `migration/main`). **Next: WS0-09** (`cf` spike: `cf` is installed locally and **already authenticated**, so it isn't blocked), then WS0-10, WS0-11…WS0-20. WS0-09 (cf) needs a Cloudflare login: check `cf` auth when you reach it, and if it isn't authenticated, do the rest first and finish "blocked".
 - **Session notes (for the next Integrator session):**
   - `vp` isn't on the default PATH in agent shells: run `export PATH="$HOME/.local/share/vite-plus/bin:$PATH"` first (it also puts the pinned Node 26.15.1 and pnpm 12.30.1 in front). The local CLI is `node_modules/.bin/vp`.
   - The bundled Vite+ docs for the pinned version are in `node_modules/vite-plus/docs/` (guide/ and config/). Read them before guessing config keys.
   - `vp test` runs Chromium headless through `@vitest/browser-playwright`; browsers are already in `~/Library/Caches/ms-playwright`. Portalled Radix content (Dialog, Sheet, Popover) is outside `render()`'s container: query it with `page` from `vite-plus/test/browser`.
+  - **`cf` telemetry is on by default.** Export `CF_SEND_TELEMETRY=false` before **every** `cf` command and every `vp dev`/`vp build` now that the Cloudflare plugin is involved (`DO_NOT_TRACK=1` and `WRANGLER_SEND_METRICS=false` also work; source: `node_modules/cf/dist/run-*.mjs`). One `cf auth whoami` ran before the opt-out was found. `cf --help` tells agents to use `cf cli search "<task>"` and `cf docs search "<question>"` (keep queries anonymous).
+  - An orphaned `vp dev` from the previous session (PID 64726, started 16:28, parent launchd) is still listening on `[::1]:5199` and respawns workerd whenever `vite.config.ts` changes. It isn't this session's, so it was left running. Use another port (e.g. 5287) for dev probes.
+  - Commands that start the Cloudflare plugin can leave child processes behind when only the parent is killed. A timeout helper that kills the whole process group (`set -m`, `kill -- -$pid`) is the safe way to run probes.
   - `rg` with no path argument reads stdin in a non-TTY shell and hangs: always pass a path (e.g. `rg -n foo .`).
-- **Spike outcomes:** prerender: — · cf: — · CSS Modules: —
-- **Done:** WS0-01, WS0-02, WS0-03, WS0-04, WS0-05, WS0-06, WS0-07
+- **Spike outcomes:** prerender: **in-repo `build/static-pages-plugin.ts`** (`vite-prerender-plugin` rejected: one template for all routes, server code in the client graph, build-only, and `vp build` hangs with the Cloudflare plugin; ADR-002) · cf: — · CSS Modules: —
+- **Done:** WS0-01, WS0-02, WS0-03, WS0-04, WS0-05, WS0-06, WS0-07, WS0-08
 - **Deviations:**
   - WS0-01: `rg -i astro` also matches comments in `scripts/orchestrator/` (human-owned, not edited) and the `CONTEXT.md` glossary, which WS0-19 rewrites.
   - WS0-02: Montserrat ships as **two** variable WOFF2 files (`montserrat-latin-wght.woff2` 30 KB, `montserrat-latin-ext-wght.woff2` 60 KB) selected by `unicode-range`, rather than one combined 78 KB file, so English pages load only the latin file. The weight axis is limited to 300–600 (legacy loaded 300/400/600; a 700 request resolves to 600, as it did with Google Fonts).

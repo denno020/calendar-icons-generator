@@ -37,7 +37,7 @@ Agents must not re-litigate an Accepted ADR. To change one, use the contract-cha
   island around every React UI component on the landing page, all to serve one page and eight posts. The designer gets nothing from it.
 - **The Astro WIP is discarded in full.** Content (landing copy, posts, images) is sourced from the **legacy repo**.
 
-## ADR-002 — Static page generation mechanism · *Recommended default*
+## ADR-002 — Static page generation mechanism · **Decided by the WS0-08 spike: the in-repo plugin**
 
 1. **Time-boxed spike (WS0-08):** try `vite-prerender-plugin` on Vite 8 / Vite+ **together with the Cloudflare Vite plugin**.
    Accept it if it builds `/`, `/updates/` and `/updates/<slug>/` with the right head tags, CSS-module class names that match
@@ -47,6 +47,29 @@ Agents must not re-litigate an Accepted ADR. To change one, use the contract-cha
    - In **dev**, middleware renders through `server.ssrLoadModule` + `transformIndexHtml`.
    - At **build**, it does a programmatic SSR build of `static.server.tsx`, renders each route into its *built* template, emits `sitemap.xml`, and then deletes the server bundle.
 3. Prerendered trees must not use `new Date()`, `window` or randomness during render. Use `<ClientOnly>` (04 §5) for those.
+
+**Spike outcome (WS0-08, 2026-12-19): `vite-prerender-plugin` is rejected; WS4 builds the fallback, `build/static-pages-plugin.ts`.**
+Tried `vite-prerender-plugin` 0.5.15 with Vite+ 1.11.1 (Vite 8.4), `@cloudflare/vite-plugin` 2.2.0 and the Lightning CSS transformer, on a
+throwaway two-template app.
+
+| Check | `vite-prerender-plugin` | In-repo approach (probed) |
+|---|---|---|
+| Head tags | ✅ `lang`, `title`, `link rel=canonical` and a JSON-LD `<script>` all land in `<head>` | ✅ (we write them) |
+| `/updates/<slug>/` discovery | ✅ crawled from `<a href>` | n/a: the typed manifest lists every route |
+| **Per-route template** | ❌ **One template for every route** (the first HTML input). `/updates/*` got the landing template with its JS, and the prerendered `/updates/index.html` overwrote the `updates/index.html` template input. Updates pages could never ship 0 JS | ✅ each route names its template |
+| **Server code out of the client** | ❌ The prerender script is a **client-build input**: the shared chunk holding `react-dom/server` (217 KB, 66 KB gz) was `modulepreload`ed by every page, and `node-html-parser` (212 KB) was emitted into the deployed assets | ✅ separate SSR build, deleted afterwards |
+| **Dev parity** | ❌ `apply: 'build'`: dev serves the empty template | ✅ a `configureServer` middleware runs ahead of the Cloudflare plugin's handler and serves `server.ssrLoadModule` output inside `transformIndexHtml(template)` |
+| **Build exits** | ❌ With the Cloudflare plugin present, `vp build` **never exits** after "Prerendered N pages" (killed after 45 s). Without the prerender plugin it exits in 1 s | ✅ a programmatic `build({ build: { ssr } })` with the Cloudflare plugin present exits in about 1 s |
+| Trailing slashes | ❌ routes are normalised to `/updates` (the canonical lost its slash; ADR-009 wants slashes) | ✅ |
+| CSS-module class names | ✅ identical (one build) | ✅ identical in the dev SSR transform, the SSR build and the client build (`Hello-module_root_ApnJAa` in all three) |
+
+Notes for WS4 (the plugin's owner):
+- Do the SSR build with `build({ build: { ssr: 'src/entries/static.server.tsx', outDir: 'node_modules/.tmp/static-pages', copyPublicDir: false } })`.
+  The output must sit **inside** the project so Node resolves the externalised `react`/`react-dom`; under `/tmp` the import fails. Import it, render, then delete it.
+- With the Cloudflare plugin, the client build writes to the Build Output directory (`.cloudflare/output/v1/workers/default/assets/` by default; WS0-09
+  records the final location), **not `dist/`**. Emit route pages from the client environment's `generateBundle` (`this.emitFile` with the built template asset as the base) instead of writing to a hard-coded `dist/`.
+- In dev, register the middleware directly in `configureServer` (not in a returned post-hook) so it runs before the Cloudflare plugin's asset handling.
+- The Cloudflare plugin's own `prerenderWorker` option prerenders inside a Worker for framework SSR. It was considered and isn't needed for an assets-only site.
 
 ## ADR-003 — UI components: shadcn/ui primitives + KokonutUI · **Accepted** (KokonutUI was your choice)
 
