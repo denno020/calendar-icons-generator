@@ -346,6 +346,21 @@ All are presentational (props in, callbacks out), styled with their own CSS modu
 `SettingsSection`, `ColorField`, `ValueSlider`, `SegmentedControl` (generic over a string union), `FontCombobox`, `YearStepper`,
 `ClientOnly`, `BrandIcon`, `AdSlot`.
 
+**Frozen Props (WS0-13).** Each lives in `src/components/shared/<Name>/` with its exported `<Name>Props` type; the JSDoc on each prop is
+part of the contract. Phase 0 ships native-element stubs (`// STUB(WS3)`); WS3 replaces the insides without changing the Props.
+
+| Composite | Props (all `readonly`; `?` = optional) |
+|---|---|
+| `SettingsSection` | `title`, `toggle?: { checked, onCheckedChange }`, `children` (not rendered while the toggle is off) |
+| `ColorField` | `id`, `label`, `value: HexColor`, `onPreview(color)` (while dragging; once more with the opening colour on cancel), `onCommit(color)` |
+| `ValueSlider` | `id`, `label`, `value`, `min`, `max`, `step?`, `inverted?`, `icon?`, `formatValue?`, `onChange(value)` (≤ once per frame), `onCommit?(value)` |
+| `SegmentedControl<T>` | `label`, `value: T`, `options: { value: T, label, disabled? }[]`, `onChange(value: T)` |
+| `FontCombobox` | `id`, `label`, `value`, `pinnedFonts`, `fonts`, `onChange(font)` |
+| `YearStepper` | `id`, `label`, `value`, `min?` (1000), `max?` (9999), `onChange(year)` (valid years only) |
+| `ClientOnly` | `children`, `fallback?` (same size, prerendered) |
+| `BrandIcon` | `name: 'reddit' \| 'paypal'`, `title?` (none = decorative), `size?` (24) |
+| `AdSlot` | `client`, `slot`, `width`, `height`, `onMount(el)` (pass `pushSlot`) |
+
 ```tsx
 // src/components/shared/ColorField/ColorField.tsx
 import { HexColorInput, HexColorPicker } from 'react-colorful';

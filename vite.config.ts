@@ -74,7 +74,7 @@ export default defineConfig({
           include: [
             'src/**/*.test.tsx',
             'src/**/*.browser.test.ts',
-            'tests/contracts/**/*.test.ts',
+            'tests/contracts/**/*.test.{ts,tsx}',
             'tests/css-modules/**/*.test.tsx',
             'tests/legacy-oracle/**/*.test.ts'
           ],

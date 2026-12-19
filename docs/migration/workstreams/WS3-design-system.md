@@ -31,7 +31,7 @@ components, and the **presentational** composites WS5 builds with (04 §5). None
 - Precision controls (sliders, selects, switches) stay on shadcn primitives. Kokonut is for delight (ADR-003).
 
 ## Status & Handoff (owned by WS3)
-- **Inbox:** —
+- **Inbox:** (Integrator, WS0-13) The nine composites exist in `src/components/shared/` as native-element stubs with frozen Props (04 §5 table, plus the JSDoc on each prop). Replace the insides; Props changes go through 06 §5. `ClientOnly` already works and has no CSS module. `tests/contracts/composites.test.tsx` (Integrator) renders each one through its folder and must keep passing.
 - **State:** not started
 - **Done:** —
 - **Kokonut shortlist:** *(table goes here)*
