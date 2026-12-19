@@ -1,11 +1,13 @@
 import { fileURLToPath } from 'node:url';
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite-plus';
 import { playwright } from 'vite-plus/test/browser-playwright';
 import { BANNED_PACKAGES } from './scripts/banned-packages.ts';
 
 export default defineConfig({
-  plugins: [react()],
+  // Tailwind is here only for the vendored shadcn/Kokonut components (ADR-014).
+  plugins: [react(), tailwindcss()],
   resolve: {
     // Must match "paths" in tsconfig.json (WS0-04).
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) }

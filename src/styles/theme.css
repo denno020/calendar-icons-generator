@@ -1,0 +1,136 @@
+/*
+ * Design tokens (ADR-014), owned by WS3. Defined once, under shadcn's variable names, and read by both the vendored
+ * shadcn/Kokonut components (through the @theme mapping below) and our CSS Modules (var(--…)).
+ *
+ * WS0 seeds the values from the legacy palette (02 §12): the designer's light/dark tokens from legacy
+ * src/styles/use.scss and the brand colours from src/styles/global.scss. Tokens with no legacy counterpart keep
+ * shadcn's neutral defaults until WS3 tunes them. Only the designer is themed: the pre-paint script in
+ * use/index.html puts `dark` on <html>; the marketing pages never do.
+ */
+
+:root {
+  /* Legacy .dashboard (light) */
+  --background: #ffffff;
+  --foreground: #222222;
+  --card: whitesmoke; /* --background-color--panel */
+  --card-foreground: #222222;
+  --popover: #ffffff;
+  --popover-foreground: #222222;
+  --primary: #754dc0; /* --color-mid */
+  --primary-foreground: #ffffff;
+  --secondary: whitesmoke;
+  --secondary-foreground: #222222;
+  --muted: whitesmoke;
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: #edf4f6;
+  --accent-foreground: #222222;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #e3e4e8;
+  --input: #e3e4e8;
+  --ring: #bdaae1; /* --color-light */
+  --radius: 0.25rem; /* Bootstrap 4's default, which legacy used */
+
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+
+  --sidebar: whitesmoke;
+  --sidebar-foreground: #222222;
+  --sidebar-primary: #754dc0;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #edf4f6;
+  --sidebar-accent-foreground: #222222;
+  --sidebar-border: #e3e4e8;
+  --sidebar-ring: #bdaae1;
+
+  /* Tokens shadcn has no name for */
+  --design-area: #edf4f6; /* --background-color--design */
+  --design-previews: #ffffff; /* --background-color--design-previews */
+  --brand-light: #bdaae1; /* --color-light */
+  --brand-mid: #754dc0; /* --color-mid, --heading-color--accent */
+  --brand-dark: #6940b6; /* --color-dark */
+  --brand-gradient: linear-gradient(#261743, #35205b); /* --color-gradient-dark-mid */
+  --theme-transition-duration: 500ms; /* --transition-timing */
+}
+
+.dark {
+  /* Legacy .dashboard[data-theme='dark'] */
+  --background: #222222;
+  --foreground: whitesmoke;
+  --card: #333333;
+  --card-foreground: whitesmoke;
+  --popover: #333333;
+  --popover-foreground: whitesmoke;
+  --primary: #754dc0;
+  --primary-foreground: #ffffff;
+  --secondary: #333333;
+  --secondary-foreground: whitesmoke;
+  --muted: #333333;
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: #333333;
+  --accent-foreground: whitesmoke;
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: #111111;
+  --input: #111111;
+  --ring: #754dc0;
+
+  --sidebar: #333333;
+  --sidebar-foreground: whitesmoke;
+  --sidebar-primary: #754dc0;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #333333;
+  --sidebar-accent-foreground: whitesmoke;
+  --sidebar-border: #111111;
+  --sidebar-ring: #754dc0;
+
+  --design-area: #333333;
+  --design-previews: #222222;
+}
+
+/* Exposes the tokens to Tailwind utilities (bg-background, text-primary, rounded-md…) for vendored components. */
+@theme inline {
+  --font-sans: 'Montserrat', sans-serif;
+  --font-heading: var(--font-sans);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}

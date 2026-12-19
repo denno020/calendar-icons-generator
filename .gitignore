@@ -8,6 +8,7 @@ dist/
 .wrangler/
 
 # test artefacts
+.vitest/
 tests/__artifacts__/
 test-results/
 playwright-report/

@@ -1,0 +1,61 @@
+/*
+ * Global CSS, owned by the Integrator (06 §6): the Tailwind setup that vendored shadcn/Kokonut components need,
+ * the token import, @font-face and minimal resets. Nothing else is global. Components style themselves with their
+ * own X.module.css (ADR-014), and those unlayered rules beat the layered Tailwind utilities below.
+ */
+
+/* Utilities are generated only from the vendored folders: Tailwind isn't used anywhere else (ADR-014). */
+@import 'tailwindcss' source(none);
+@source '../components/ui';
+@source '../components/kokonutui';
+@source '../lib';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import './theme.css';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Montserrat, self-hosted (09 §2). A variable font with the weight axis cut to 300–600 (the weights legacy loaded from
+ * Google Fonts), split into Google's latin and latin-ext ranges so an English page downloads only the latin file.
+ * Licence: public/fonts/LICENSE.
+ */
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 300 600;
+  font-display: swap;
+  src: url('/fonts/montserrat-latin-ext-wght.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 300 600;
+  font-display: swap;
+  src: url('/fonts/montserrat-latin-wght.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Minimal resets on top of Tailwind's preflight (shadcn's base layer, written as plain CSS). */
+@layer base {
+  * {
+    border-color: var(--border);
+    outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+  }
+
+  html {
+    font-family: var(--font-sans);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+}
