@@ -40,7 +40,7 @@ Real rendering, codec, store logic, UI design or marketing content.
 
 ## Status & Handoff (owned by the Integrator)
 - **Inbox:** —
-- **State:** in progress (Integrator session on `migration/main`). **Next: WS0-09** (`cf` spike: `cf` is installed locally and **already authenticated**, so it isn't blocked), then WS0-10, WS0-11…WS0-20. WS0-09 (cf) needs a Cloudflare login: check `cf` auth when you reach it, and if it isn't authenticated, do the rest first and finish "blocked".
+- **State:** in progress (Integrator session on `migration/main`). **Next: WS0-09** (`cf` spike: `cf` is installed locally and **already authenticated**, so it isn't blocked), then WS0-10, WS0-11…WS0-20. `cf auth whoami` reported a valid OAuth login on 2026-12-19; if that has lapsed by the time you run it, do the rest first and finish "blocked". The Cloudflare plugin is installed but **not yet in `vite.config.ts`**: WS0-09 adds it (with `cloudflare.config.ts`) and decides the build output directory. Under the plugin, assets land in `.cloudflare/output/v1/workers/default/assets/`, not `dist/` (seen in the WS0-08 spike), which WS0-11's "`dist/` has all three pages" check and `.gitignore` need to follow.
 - **Session notes (for the next Integrator session):**
   - `vp` isn't on the default PATH in agent shells: run `export PATH="$HOME/.local/share/vite-plus/bin:$PATH"` first (it also puts the pinned Node 26.15.1 and pnpm 12.30.1 in front). The local CLI is `node_modules/.bin/vp`.
   - The bundled Vite+ docs for the pinned version are in `node_modules/vite-plus/docs/` (guide/ and config/). Read them before guessing config keys.
