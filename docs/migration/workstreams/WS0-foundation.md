@@ -40,13 +40,24 @@ Real rendering, codec, store logic, UI design or marketing content.
 
 ## Status & Handoff (owned by the Integrator)
 - **Inbox:** —
-- **State:** in progress (Integrator session on `migration/main`). **Next: WS0-09** (`cf` spike: `cf` is installed locally and **already authenticated**, so it isn't blocked), then WS0-10, WS0-11…WS0-20. `cf auth whoami` reported a valid OAuth login on 2026-12-19; if that has lapsed by the time you run it, do the rest first and finish "blocked". The Cloudflare plugin is installed but **not yet in `vite.config.ts`**: WS0-09 adds it (with `cloudflare.config.ts`) and decides the build output directory. Under the plugin, assets land in `.cloudflare/output/v1/workers/default/assets/`, not `dist/` (seen in the WS0-08 spike), which WS0-11's "`dist/` has all three pages" check and `.gitignore` need to follow.
+- **State:** in progress (Integrator session on `migration/main`). **Next: finish WS0-09** (the `cf` spike), then WS0-10, WS0-11…WS0-20.
+  - **The run moved machines on 2026-12-20.** The orchestrator now runs on a Linux machine, not the Mac that did WS0-01 to WS0-08, and the earlier sessions can't be resumed there. Start from this section and `git log`. Paths in older notes that point into `/Users/denno/...` or `~/Library/...` don't exist on this machine.
+  - **`cf`:** the human logged in on the new machine on 2026-12-20. Check with `cf auth whoami` (telemetry off, see below). If it fails, do the tasks that don't need it first, then finish "blocked".
+  - **WS0-09 is part-done, in WIP commit `80e07fa`.** That commit:
+    - wired `cloudflare()` into `vite.config.ts`, with rolldown inputs for `index.html` (landing) and `use/index.html` (designer);
+    - added `cloudflare.config.ts`: an assets-only Worker with `auto-trailing-slash` and `404-page`;
+    - added `.cloudflare/` and `.dev.vars*` to `.gitignore`, and a `deploy` script (`cf deploy`).
+  - **Still to do for WS0-09:**
+    - the files in `public/` and `use/index.html` are **probes**: `PROBE-404`, `PROBE-USE`, and an `X-Probe: cig-spike` header in `_headers`. Replace them with the real files;
+    - re-verify the config on this machine;
+    - decide the build output directory;
+    - record the confirmed config in ADR-011.
+  - Under the plugin, assets land in `.cloudflare/output/v1/workers/default/assets/`, not `dist/` (seen in the WS0-08 spike). WS0-11's "`dist/` has all three pages" check and `.gitignore` need to follow that.
 - **Session notes (for the next Integrator session):**
-  - `vp` isn't on the default PATH in agent shells: run `export PATH="$HOME/.local/share/vite-plus/bin:$PATH"` first (it also puts the pinned Node 26.15.1 and pnpm 12.30.1 in front). The local CLI is `node_modules/.bin/vp`.
+  - `vp` may not be on the default PATH in agent shells. Try `export PATH="$HOME/.local/share/vite-plus/bin:$PATH"` first: that's where it was on the Mac, and it also puts the pinned Node 26.15.1 and pnpm 12.30.1 in front. The local CLI `node_modules/.bin/vp` always works.
   - The bundled Vite+ docs for the pinned version are in `node_modules/vite-plus/docs/` (guide/ and config/). Read them before guessing config keys.
-  - `vp test` runs Chromium headless through `@vitest/browser-playwright`; browsers are already in `~/Library/Caches/ms-playwright`. Portalled Radix content (Dialog, Sheet, Popover) is outside `render()`'s container: query it with `page` from `vite-plus/test/browser`.
+  - `vp test` runs Chromium headless through `@vitest/browser-playwright`. On the Mac the browsers were in `~/Library/Caches/ms-playwright`; on Linux they go in `~/.cache/ms-playwright`. If they're missing, run `node_modules/.bin/playwright install chromium`. If Chromium then fails to launch because system libraries are missing, `install --with-deps` needs sudo: finish "blocked" and ask the human. Portalled Radix content (Dialog, Sheet, Popover) is outside `render()`'s container: query it with `page` from `vite-plus/test/browser`.
   - **`cf` telemetry is on by default.** Export `CF_SEND_TELEMETRY=false` before **every** `cf` command and every `vp dev`/`vp build` now that the Cloudflare plugin is involved (`DO_NOT_TRACK=1` and `WRANGLER_SEND_METRICS=false` also work; source: `node_modules/cf/dist/run-*.mjs`). One `cf auth whoami` ran before the opt-out was found. `cf --help` tells agents to use `cf cli search "<task>"` and `cf docs search "<question>"` (keep queries anonymous).
-  - An orphaned `vp dev` from the previous session (PID 64726, started 16:28, parent launchd) is still listening on `[::1]:5199` and respawns workerd whenever `vite.config.ts` changes. It isn't this session's, so it was left running. Use another port (e.g. 5287) for dev probes.
   - Commands that start the Cloudflare plugin can leave child processes behind when only the parent is killed. A timeout helper that kills the whole process group (`set -m`, `kill -- -$pid`) is the safe way to run probes.
   - `rg` with no path argument reads stdin in a non-TTY shell and hangs: always pass a path (e.g. `rg -n foo .`).
 - **Spike outcomes:** prerender: **in-repo `build/static-pages-plugin.ts`** (`vite-prerender-plugin` rejected: one template for all routes, server code in the client graph, build-only, and `vp build` hangs with the Cloudflare plugin; ADR-002) · cf: — · CSS Modules: —
