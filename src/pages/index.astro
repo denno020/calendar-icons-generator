@@ -1,17 +1,489 @@
 ---
+import Layout from "../layouts/Layout.astro";
+import posts from "../data/posts";
 
+const latestPosts = posts.slice(0, 3);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Layout title="Calendar Icons Generator - Create 365 Unique Icons in One Click">
+	<header class="header fixed top-0 left-0 right-0 z-50">
+		<nav
+			class="container mx-auto px-4 py-4 flex justify-between items-center text-white"
+		>
+			<a href="/" class="text-2xl font-medium hover:no-underline"
+				>Calendar Icons Generator</a
+			>
+			<a
+				href="/use"
+				target="_blank"
+				class="hidden sm:block bg-green-500 hover:bg-green-600 text-white px-8 py-2 rounded-sm font-medium transition-colors text-sm uppercase tracking-wider"
+			>
+				Use App
+			</a>
+		</nav>
+	</header>
+
+	<main class="p-0 bg-grad relative min-h-screen text-white pt-20 sm:pt-0">
+		{/* Hero Section */}
+		<section
+			class="container mx-auto px-4 h-[800px] flex items-center relative overflow-hidden"
+		>
+			<div class="row w-full flex flex-col lg:flex-row items-center">
+				<div class="lg:w-1/2 pr-0 lg:pr-12 z-10">
+					<h1
+						class="text-4xl lg:text-5xl font-normal leading-tight mb-6"
+					>
+						Generate an entire year's worth of unique icons in a
+						single click, absolutely FREE!
+					</h1>
+					<p
+						class="text-xl font-light mb-8 leading-relaxed opacity-90"
+					>
+						Calendar Icons Generator allows you to design an icon,
+						and then use that design to create 365 individual icons,
+						one for each day of the year, with specific day and date
+						information for each month.
+					</p>
+
+					{/* Mailchimp Signup Placeholder */}
+					<div class="max-w-md">
+						<form class="flex flex-col sm:flex-row gap-4">
+							<input
+								type="email"
+								placeholder="Enter email for updates"
+								class="flex-grow bg-white text-gray-900 px-4 py-3 rounded-sm focus:outline-none"
+							/>
+						</form>
+						<div class="mt-4">
+							<a
+								href="/use"
+								target="_blank"
+								class="inline-block bg-green-500 hover:bg-green-600 text-white px-10 py-3 rounded-sm font-medium transition-colors text-lg"
+							>
+								Get Started
+							</a>
+						</div>
+					</div>
+				</div>
+
+				<div class="hidden lg:block lg:w-1/2 relative h-[600px]">
+					<img
+						src="/images/ui-light-mode.png"
+						alt="Calendar Icons Generator UI"
+						class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 scale-125 w-full transition-transform duration-500"
+					/>
+				</div>
+			</div>
+
+			{/* Background Image Overlay (Legacy Style) */}
+			<div class="absolute inset-0 pointer-events-none opacity-20">
+				<img
+					src="/images/hero-bg.webp"
+					alt=""
+					class="w-full h-full object-cover"
+				/>
+			</div>
+		</section>
+
+		{/* Features Section */}
+		<section class="bg-white text-gray-900 py-20">
+			<div class="container mx-auto px-4 text-center">
+				<h2 class="text-3xl font-normal mb-4">
+					What Customizations Are Available?
+				</h2>
+				<p
+					class="text-xl font-light text-gray-600 mb-16 max-w-3xl mx-auto"
+				>
+					Here are just some of the customizations that are available
+					for your designs. If you have an idea for a new
+					customization, then I would love to hear it!
+				</p>
+
+				<div
+					class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+				>
+					{
+						[
+							{
+								title: "Colors",
+								icon: "🎨",
+								details:
+									"Change background, header, outline, header label font and date font colours",
+							},
+							{
+								title: "Formats",
+								icon: "✍️",
+								details:
+									"Choose between '1', '01' and '1st' on date, and the format of header label, either 'Monday', 'Mon' or 'Mo'",
+							},
+							{
+								title: "Fonts",
+								icon: "F",
+								details:
+									"Change the font style and size for the day of the week and/or the date. Make them the same, or make them different.",
+							},
+							{
+								title: "Add fonts",
+								icon: "➕",
+								details:
+									"Dont' like the list of fonts the app provides? Add your own! You can add any font you have installed on your system.",
+							},
+							{
+								title: "Header Size",
+								icon: "↕️",
+								details:
+									"Make the header larger, smaller, or remove it completely",
+							},
+							{
+								title: "More",
+								icon: "...",
+								details:
+									"Customizations are constantly being added to the application!",
+							},
+						].map((feature) => (
+							<div class="p-8 text-center border border-gray-100 rounded-sm hover:shadow-lg transition-shadow">
+								<div class="text-brand-accent text-5xl mb-6 flex justify-center">
+									{feature.icon}
+								</div>
+								<h4 class="text-xl font-medium mb-3">
+									{feature.title}
+								</h4>
+								<p class="text-gray-500 leading-relaxed font-light">
+									{feature.details}
+								</p>
+							</div>
+						))
+					}
+				</div>
+			</div>
+		</section>
+
+		{/* Community Section */}
+		<section
+			class="bg-brand-light/20 py-20 text-gray-900 border-t border-b border-gray-100"
+		>
+			<div class="container mx-auto px-4 text-center">
+				<div class="mb-6 flex justify-center text-[#FF4500]">
+					<svg class="w-16 h-16 fill-current" viewBox="0 0 24 24"
+						><path
+							d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.056 1.597.04.21.06.423.06.637 0 2.506-3.493 4.545-7.808 4.545s-7.808-2.039-7.808-4.545c0-.218.02-.431.063-.645a1.854 1.854 0 0 1-.958-1.589c0-.968.786-1.754 1.754-1.754.463 0 .875.182 1.185.476 1.146-.847 2.783-1.425 4.577-1.523l.857-4.037a.128.128 0 0 1 .159-.093l3.209.682a1.232 1.232 0 0 1 .49-.1s.001 0 .004 0zm-8.222 9.046c-.63 0-1.137.508-1.137 1.138 0 .63.508 1.138 1.137 1.138s1.138-.508 1.138-1.138c0-.63-.508-1.138-1.138-1.138zm6.398 0c-.63 0-1.138.508-1.138 1.138 0 .63.508 1.138 1.138 1.138s1.138-.508 1.138-1.138c0-.63-.508-1.138-1.138-1.138zm-3.139 3.01a.138.138 0 0 0-.106.046c-.053.053-.284.21-.699.21-.414 0-.645-.157-.698-.21a.14.14 0 0 0-.197 0 .14.14 0 0 0 0 .197c.106.106.423.327.895.327.471 0 .789-.221.895-.327a.14.14 0 0 0-.01-.197.13.13 0 0 0-.08-.046z"
+						></path>
+					</svg>
+				</div>
+				<h2 class="text-3xl font-normal mb-4">Share your designs</h2>
+				<p
+					class="text-xl font-light text-gray-600 mb-10 max-w-2xl mx-auto leading-relaxed"
+				>
+					Join us on the /CalendarIcons subreddit to share, get
+					inspired by and vote for your favourite icon designs!
+				</p>
+				<a
+					href="https://www.reddit.com/r/CalendarIcons/"
+					target="_blank"
+					class="inline-block bg-[#FF4500] hover:bg-[#FF5700] text-white px-10 py-3 rounded-full font-medium transition-colors text-lg shadow-lg"
+				>
+					Join Community
+				</a>
+			</div>
+		</section>
+
+		{/* How It Works Section */}
+		<section class="bg-white text-gray-900 py-20">
+			<div class="container mx-auto px-4 text-center">
+				<h2 class="text-3xl font-normal mb-4">How Does It Work?</h2>
+				<p class="text-xl font-light text-gray-600 mb-16">
+					It's exceptionally simple to create your own icon pack. Just
+					follow these steps:
+				</p>
+
+				<div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+					{
+						[
+							{
+								id: "01",
+								title: "Design Icon",
+								desc: "Use as many, or few, customization options as you like to design your award winning icon",
+							},
+							{
+								id: "02",
+								title: "Select Year",
+								desc: "Select the year for which you'd like icons generated",
+							},
+							{
+								id: "03",
+								title: "Generate!",
+								desc: "Click the Generate button, and a zip file will be created containing all of your icons",
+							},
+						].map((step) => (
+							<div class="text-center group">
+								<span class="text-5xl lg:text-7xl font-light text-brand-light mb-6 block opacity-50 group-hover:opacity-100 transition-opacity">
+									{step.id}.
+								</span>
+								<h4 class="text-xl font-medium mb-4">
+									{step.title}
+								</h4>
+								<p class="text-lg font-light text-gray-600 leading-relaxed">
+									{step.desc}
+								</p>
+							</div>
+						))
+					}
+				</div>
+			</div>
+		</section>
+
+		{/* AdSense Placeholder */}
+		<section class="bg-gray-50 py-10 border-t border-b">
+			<div
+				class="container mx-auto px-4 text-center text-gray-400 text-sm italic"
+			>
+				Advertisement Placeholder
+			</div>
+		</section>
+
+		{/* Preview Section */}
+		<section class="bg-white text-gray-900 py-20">
+			<div class="container mx-auto px-4 text-center">
+				<h2 class="text-3xl font-normal mb-4">
+					Preview Your Icons Before Generating
+				</h2>
+				<p
+					class="text-xl font-light text-gray-600 mb-12 max-w-3xl mx-auto"
+				>
+					Want to make sure your icon design works for each day of the
+					week? You can! After clicking the Generate button, the
+					Generation modal will be shown, and there you'll find a
+					preview of your icon design, for a whole months set of
+					icons!
+				</p>
+				<div
+					class="max-w-5xl mx-auto rounded-lg overflow-hidden shadow-2xl border border-gray-100"
+				>
+					<img
+						src="/images/preview-icons.png"
+						alt="Preview Icons UI"
+						class="w-full h-auto"
+					/>
+				</div>
+			</div>
+		</section>
+
+		{/* Dark Mode Promo */}
+		<section class="bg-brand-dark py-20 text-white overflow-hidden">
+			<div class="container mx-auto px-4 text-center relative z-10">
+				<h2 class="text-3xl font-normal mb-2">
+					Designing late at night?
+				</h2>
+				<p class="text-xl font-light opacity-80 mb-12">
+					Use dark mode!
+				</p>
+				<div
+					class="max-w-5xl mx-auto rounded-lg overflow-hidden shadow-2xl border border-white/10 ring-1 ring-white/20"
+				>
+					<img
+						src="/images/ui-dark-mode.jpg"
+						alt="Dark Mode Preview"
+						class="w-full h-auto"
+					/>
+				</div>
+			</div>
+		</section>
+
+		{/* Where to Use Section */}
+		<section class="bg-white text-gray-900 py-20">
+			<div class="container mx-auto px-4">
+				<div class="text-center mb-16">
+					<h2 class="text-3xl font-normal mb-4">
+						Where would I use these icons?
+					</h2>
+					<p class="text-xl font-light text-gray-600 mb-4">
+						You're free to use these icons wherever you like! You
+						designed them after all. Just don't go sellin' them.
+					</p>
+					<p class="text-gray-500">
+						Here are just a few options for using these icons
+					</p>
+				</div>
+
+				<div class="space-y-24">
+					{/* Notion */}
+					<div class="bg-gray-50 p-12 rounded-2xl">
+						<h4 class="text-2xl font-medium mb-6">Notion</h4>
+						<p
+							class="text-xl font-light text-gray-600 mb-10 max-w-3xl leading-relaxed"
+						>
+							Notion is great for journaling (as well as many
+							other things). One of the great features is the
+							ability to set a custom icon for each page. Why not
+							set the icon to match the date that the journal
+							entry is written?
+						</p>
+						<div class="grid md:grid-cols-2 gap-8">
+							<img
+								src="/images/notion_page.png"
+								alt="Notion Page Header"
+								class="rounded-lg shadow-md w-full border border-gray-100"
+							/>
+							<img
+								src="/images/notion_list.png"
+								alt="Notion List Example"
+								class="rounded-lg shadow-md w-full border border-gray-100"
+							/>
+						</div>
+					</div>
+
+					{/* Windows */}
+					<div class="flex flex-col lg:flex-row items-center gap-12">
+						<div class="lg:w-1/2">
+							<h4 class="text-2xl font-medium mb-6">
+								Windows Folders
+							</h4>
+							<p
+								class="text-xl font-light text-gray-600 leading-relaxed"
+							>
+								With a little bit of processing, these images
+								could be converted into .ico files that can be
+								used for your Windows applications or folders
+							</p>
+						</div>
+						<div class="lg:w-1/2">
+							<img
+								src="/images/windows_folders_mockup.jpg"
+								alt="Windows Folders Example"
+								class="rounded-lg shadow-xl border border-gray-100 w-full"
+							/>
+						</div>
+					</div>
+
+					{/* Mobile */}
+					<div
+						class="flex flex-col lg:flex-row-reverse items-center gap-12"
+					>
+						<div class="lg:w-1/2">
+							<h4
+								class="text-2xl font-medium mb-6 text-right lg:text-left"
+							>
+								Android/iOS Icons
+							</h4>
+							<p
+								class="text-xl font-light text-gray-600 leading-relaxed text-right lg:text-left"
+							>
+								Use online applications to convert the images
+								into icons ready to be used on Android or iOS
+								devices!
+							</p>
+						</div>
+						<div class="lg:w-1/2 grid grid-cols-2 gap-6">
+							<img
+								src="/images/iphone_mockup.jpg"
+								alt="iPhone Icons"
+								class="rounded-lg shadow-lg border border-gray-100"
+							/>
+							<img
+								src="/images/android_mockup.jpg"
+								alt="Android Icons"
+								class="rounded-lg shadow-lg border border-gray-100"
+							/>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		{/* Final CTA */}
+		<section class="bg-white py-20 border-t border-gray-100">
+			<div class="container mx-auto px-4 text-center">
+				<a
+					href="/use"
+					target="_blank"
+					class="inline-block bg-green-500 hover:bg-green-600 text-white px-12 py-4 rounded-sm font-medium transition-colors text-xl shadow-lg"
+				>
+					Start Designing Now
+				</a>
+			</div>
+		</section>
+
+		{/* About & Updates Footer */}
+		<section class="bg-brand-accent py-16 text-white">
+			<div class="container mx-auto px-4">
+				<div class="grid lg:grid-cols-2 gap-16 items-start">
+					<div>
+						<h2
+							class="text-2xl font-medium mb-6 pb-2 border-b border-white/20"
+						>
+							About
+						</h2>
+						<p
+							class="text-lg font-light mb-6 leading-relaxed opacity-90"
+						>
+							A cybernetically enhanced app built using Astro.
+						</p>
+						<p class="font-light leading-relaxed opacity-80">
+							I've recently began using Notion <em class="italic"
+								>very</em
+							> heavily, for everything from tracking online purchases,
+							to managing personal projects, to writing daily journal
+							entries. One of the greatest features of Notion, for
+							me, is the ability to add a custom icon to any page.
+							This gives me the ability to have a theme of consistent
+							icons for multiple pages that, when displayed in the
+							table view, is very satisfying.
+						</p>
+					</div>
+					<div>
+						<h2
+							class="text-2xl font-medium mb-6 pb-2 border-b border-white/20"
+						>
+							<a
+								href="/updates"
+								class="text-white hover:opacity-80"
+								>Change Log</a
+							>
+						</h2>
+						<div class="space-y-4">
+							{
+								latestPosts.map((post) => (
+									<a
+										href={`/updates/${post.slug}`}
+										class="block bg-white/10 hover:bg-white/20 p-4 rounded-sm transition-colors border border-white/5"
+									>
+										<span class="font-light text-lg">
+											{post.title}
+										</span>
+									</a>
+								))
+							}
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</main>
+</Layout>
+
+<style>
+	/* Reproduce specific legacy styles */
+	.header {
+		background: transparent;
+		transition: background-color 0.3s ease;
+	}
+
+	.bg-grad {
+		background-position: center top;
+		background-repeat: no-repeat;
+		background-size: 100% 800px;
+	}
+
+	@media (min-width: 640px) {
+		.bg-grad {
+			background-image: url("/images/hero-bg.webp");
+		}
+	}
+
+	h1,
+	h2,
+	h3,
+	h4 {
+		font-family: "Montserrat", sans-serif;
+	}
+</style>

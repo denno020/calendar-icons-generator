@@ -1,0 +1,66 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import posts from "../../data/posts";
+
+export function getStaticPaths() {
+    return posts.map((post) => ({
+        params: { slug: post.slug },
+        props: { post },
+    }));
+}
+
+const { post } = Astro.props;
+---
+
+<Layout title={`${post.title} - Calendar Icons Generator`}>
+    <div class="min-h-screen bg-white">
+        <header
+            class="border-b py-6 sticky top-0 bg-white/80 backdrop-blur-md z-10"
+        >
+            <div
+                class="container mx-auto px-4 max-w-3xl flex items-center justify-between"
+            >
+                <a href="/" class="text-xl font-bold text-gray-900"
+                    >Calendar Icons</a
+                >
+                <a
+                    href="/updates"
+                    class="text-gray-600 hover:text-gray-900 transition-colors"
+                    >Back to Updates</a
+                >
+            </div>
+        </header>
+
+        <main class="container mx-auto px-4 max-w-3xl py-12">
+            <article>
+                <header class="mb-12">
+                    <time class="text-gray-500 font-medium block mb-2"
+                        >{post.date}</time
+                    >
+                    <h1
+                        class="text-5xl font-extrabold text-gray-900 leading-tight"
+                    >
+                        {post.title}
+                    </h1>
+                </header>
+                <div
+                    class="prose prose-lg prose-blue max-w-none prose-img:rounded-xl prose-headings:text-gray-900"
+                    set:html={post.html}
+                >
+                </div>
+            </article>
+
+            <footer class="mt-20 pt-12 border-t text-center">
+                <p class="text-gray-600 mb-6 font-medium">
+                    Want to try the new features?
+                </p>
+                <a
+                    href="/use"
+                    class="inline-block bg-blue-600 text-white px-10 py-4 rounded-full font-bold text-lg hover:bg-blue-700 transition-all hover:scale-105 shadow-lg"
+                >
+                    Start Designing Now
+                </a>
+            </footer>
+        </main>
+    </div>
+</Layout>

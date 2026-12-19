@@ -1,0 +1,7 @@
+.designContainer {
+  display: grid;
+  grid-gap: 30px;
+  grid-template-rows: 1fr 100px;
+  //grid-template-rows: 1fr 100px auto; // This will be used when AdSense is enabled
+  padding: 40px;
+}

@@ -1,0 +1,41 @@
+---
+import StepCard from './StepCard';
+---
+
+<section class="py-12">
+  <div class="container mx-auto px-4">
+    <div class="text-center mb-12">
+      <h2 class="text-3xl font-bold mb-4">How Does It Work?</h2>
+      <p class="text-xl pt-4">
+        It's exceptionally simple to create your own icon pack. Just
+        follow these steps:
+      </p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pt-12">
+      <div>
+        <StepCard
+          client:load
+          id="1"
+          title="Design Icon"
+          description="Use as many, or few, customization options as you like to design your award winning icon"
+        />
+      </div>
+      <div>
+        <StepCard
+          client:load
+          id="2"
+          title="Select Year"
+          description="Select the year for which you'd like icons generated"
+        />
+      </div>
+      <div>
+        <StepCard
+          client:load
+          id="3"
+          title="Generate!"
+          description="Click the Generate button, and a zip file will be created containing all of your icons"
+        />
+      </div>
+    </div>
+  </div>
+</section>

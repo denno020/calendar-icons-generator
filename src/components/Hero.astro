@@ -1,0 +1,32 @@
+---
+import SignUp from './SignUp';
+---
+
+<section class="container mx-auto px-4 text-white py-12">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start lg:items-center min-h-[90vh]">
+    <div class="lg:pr-8">
+      <h1 class="text-4xl md:text-5xl xl:text-6xl font-normal mb-6">
+        Generate an entire year's worth of unique icons in a single click,
+        absolutely FREE!
+      </h1>
+      <p class="text-xl mb-8 font-light">
+        Calendar Icons Generator allows you to design an icon, and then use
+        that design to create 365 individual icons, one for each day of the
+        year, with specific day and date information for each month.
+      </p>
+      <SignUp client:load />
+    </div>
+
+    <div class="h-full flex items-center">
+      <picture class="w-full">
+        <source srcSet="images/ui-light-mode.webp" type="image/webp" />
+        <img
+          src="images/ui-light-mode.png"
+          alt="Hero Image"
+          class="w-full h-auto"
+          loading="lazy"
+        />
+      </picture>
+    </div>
+  </div>
+</section>

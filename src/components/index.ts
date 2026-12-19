@@ -1,0 +1,11 @@
+export { default as About } from './About.astro';
+export { default as AdSense } from './AdSense.astro';
+export { default as Community } from './Community.astro';
+export { default as Features } from './Features.astro';
+export { default as Hero } from './Hero.astro';
+export { default as How } from './How.astro';
+export { default as LatestPosts } from './LatestPosts.astro';
+export { default as Nav } from './Nav.astro';
+export { default as Preview } from './Preview.astro';
+export { default as UseApp } from './UseApp';
+export { default as Where } from './Where.astro';

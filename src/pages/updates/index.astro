@@ -1,0 +1,58 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import posts from "../../data/posts";
+---
+
+<Layout title="Updates - Calendar Icons Generator">
+    <div class="min-h-screen bg-gray-50 pt-20 pb-12">
+        <header class="bg-white border-b py-12 mb-12">
+            <div class="container mx-auto px-4 max-w-4xl">
+                <nav class="mb-4">
+                    <a href="/" class="text-blue-600 hover:underline">← Home</a>
+                </nav>
+                <h1 class="text-4xl font-bold text-gray-900">
+                    Release Updates
+                </h1>
+                <p class="text-xl text-gray-600 mt-2">
+                    Latest features, improvements, and bug fixes.
+                </p>
+            </div>
+        </header>
+
+        <main class="container mx-auto px-4 max-w-4xl">
+            <div class="space-y-8">
+                {
+                    posts.map((post) => (
+                        <article class="bg-white rounded-lg shadow-sm border p-6 hover:shadow-md transition-shadow">
+                            <header class="mb-4">
+                                <time class="text-sm text-gray-500 uppercase tracking-wider">
+                                    {post.date}
+                                </time>
+                                <h2 class="text-2xl font-bold mt-1">
+                                    <a
+                                        href={`/updates/${post.slug}`}
+                                        class="text-gray-900 hover:text-blue-600 transition-colors"
+                                    >
+                                        {post.title}
+                                    </a>
+                                </h2>
+                            </header>
+                            <div
+                                class="prose prose-blue max-w-none text-gray-600 line-clamp-3"
+                                set:html={post.html}
+                            />
+                            <footer class="mt-4">
+                                <a
+                                    href={`/updates/${post.slug}`}
+                                    class="text-blue-600 font-medium hover:underline"
+                                >
+                                    Read more →
+                                </a>
+                            </footer>
+                        </article>
+                    ))
+                }
+            </div>
+        </main>
+    </div>
+</Layout>
