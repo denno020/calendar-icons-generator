@@ -4,9 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Calendar Icons Generator</title>
+    <!--app-head-->
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Landing template (ADR-001): prerendered into #root at build time, then hydrated. WS4 owns this file. -->
+    <div id="root"><!--app-html--></div>
     <script type="module" src="/src/entries/landing.client.tsx"></script>
   </body>
 </html>

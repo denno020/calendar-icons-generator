@@ -40,11 +40,11 @@ Real rendering, codec, store logic, UI design or marketing content.
 
 ## Status & Handoff (owned by the Integrator)
 - **Inbox:** —
-- **State:** in progress (Integrator session on `migration/main`). **Next: WS0-11** (the MPA skeleton), then WS0-12…WS0-20.
+- **State:** in progress (Integrator session on `migration/main`). **Next: WS0-12** (the contracts, types and stubs from 04 §3), then WS0-13…WS0-20.
   - **The run moved machines on 2026-12-20.** The orchestrator now runs on a Linux machine, not the Mac that did WS0-01 to WS0-08, and the earlier sessions can't be resumed there. Start from this section and `git log`. Paths in older notes that point into `/Users/denno/...` or `~/Library/...` don't exist on this machine.
   - **`cf`** is logged in on this machine (OAuth, checked 2026-12-20 with `cf auth whoami`), and telemetry is off machine-wide (`cf cli telemetry disable`). Keep exporting the opt-out variables anyway (session notes).
   - **Build output:** the site builds to `.cloudflare/output/v1/workers/default/assets/` (`BUILD_ASSETS_DIR` in `scripts/build-output.ts`), not `dist/`. WS0-11 checks its three pages there.
-  - **Placeholder deploy:** `https://calendar-icons-generator.denno020.workers.dev`. Redeploy with `cf deploy` after WS0-11.
+  - **Placeholder deploy:** `https://calendar-icons-generator.denno020.workers.dev` serves `/`, `/use/` and `/updates/` from the WS0-11 skeleton (version `fc59a3fc`).
 - **Session notes (for the next Integrator session):**
   - `vp` isn't on the default PATH on this machine (Node 26.15.1 and pnpm 12.30.1 are, through nvm). Use `export PATH="$PWD/node_modules/.bin:$PATH"`, which puts the local `vp`, `cf` and `playwright` first.
   - The bundled Vite+ docs for the pinned version are in `node_modules/vite-plus/docs/` (guide/ and config/). Read them before guessing config keys.
@@ -53,7 +53,7 @@ Real rendering, codec, store logic, UI design or marketing content.
   - Commands that start the Cloudflare plugin can leave child processes behind when only the parent is killed. Start servers with `setsid` and stop them with `kill -- -$pid` (the agent shell is zsh, where `set -m` fails). zsh also doesn't word-split unquoted variables: `cf $cmd` passes one argument, so use `${=cmd}`.
   - `rg` with no path argument reads stdin in a non-TTY shell and hangs: always pass a path (e.g. `rg -n foo .`).
 - **Spike outcomes:** prerender: **in-repo `build/static-pages-plugin.ts`** (`vite-prerender-plugin` rejected: one template for all routes, server code in the client graph, build-only, and `vp build` hangs with the Cloudflare plugin; ADR-002) · cf: **`cf` for everything, no Wrangler fallback** (keys, previews, domains, CI variables and the telemetry opt-out confirmed; build output in `.cloudflare/output/v1/workers/default/assets/`; `vp dev` ignores `_redirects`/`_headers`, `vp preview` and deploys honour them; ADR-011) · CSS Modules: **Lightning CSS, pattern `[name]_[local]_[hash]`, typed by the in-repo `scripts/css-module-types.ts`; the `.d.ts` files are committed** (`vite-css-modules` rejected: it patches Vite's CSS pipeline; ADR-014)
-- **Done:** WS0-01, WS0-02, WS0-03, WS0-04, WS0-05, WS0-06, WS0-07, WS0-08, WS0-09, WS0-10
+- **Done:** WS0-01, WS0-02, WS0-03, WS0-04, WS0-05, WS0-06, WS0-07, WS0-08, WS0-09, WS0-10, WS0-11
 - **Deviations:**
   - WS0-01: `rg -i astro` also matches comments in `scripts/orchestrator/` (human-owned, not edited) and the `CONTEXT.md` glossary, which WS0-19 rewrites.
   - WS0-02: Montserrat ships as **two** variable WOFF2 files (`montserrat-latin-wght.woff2` 30 KB, `montserrat-latin-ext-wght.woff2` 60 KB) selected by `unicode-range`, rather than one combined 78 KB file, so English pages load only the latin file. The weight axis is limited to 300–600 (legacy loaded 300/400/600; a 700 request resolves to 600, as it did with Google Fonts).
@@ -78,8 +78,11 @@ Real rendering, codec, store logic, UI design or marketing content.
   - WS0-10: the generator also enforces ADR-014's camelCase class names (it fails on `.foo-bar`) and quotes such names in the declaration so the file still parses.
   - WS0-10: the spike's proof lives on as `tests/css-modules/CascadeProbe/` (a fixture component and a browser test), added to the browser project's `include`. WS0-16's CI runs `node scripts/css-module-types.ts --check` before `vp check`.
   - WS0-10: Playwright 1.66.1 wanted Chromium build 1260 and the machine had 1255, so `playwright install chromium` ran (no system libraries were missing).
+  - WS0-11: the templates carry 04 §1's `<!--app-head-->` and `<!--app-html-->` placeholders for WS4's plugin. `updates/index.html` links `globals.css` so the CSS-only build path is exercised; WS4 decides what its pages load. Both entries (`landing.client.tsx`, `designer.client.tsx`) are placeholders with `STUB(WS4)`/`STUB(WS5a)` markers.
+  - WS0-11: the pre-paint theme script in `use/index.html` was checked in Chromium against `vp preview`, with module scripts blocked: stored `'true'` → dark on a light OS, stored `'false'` → light on a dark OS, no key → follows the OS either way.
 - **Requests:** —
 - **Follow-ups:**
   - WS6: `package.json` `version` is `1.2.1` (the legacy release, shown in the footer). Bump it at cutover.
   - WS6a/WS6b: E4 (301s) and anything that checks `_headers` must run against `vp preview` or a deploy: `vp dev` ignores `_redirects` and `_headers` (ADR-011).
+  - WS6d-02: the CSP needs a `sha256-` source for the inline pre-paint theme script in `use/index.html` (recompute it whenever the script changes).
   - WS6d-02: `_headers` rules also apply to 404s, so a 404 under `/assets/*` goes out `immutable`. `/fonts/*` and `/images/*` aren't hashed and get `max-age=0, must-revalidate`; decide whether they deserve a longer cache.

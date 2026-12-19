@@ -24,7 +24,8 @@ export default defineConfig({
   build: {
     cssMinify: 'lightningcss',
     rolldownOptions: {
-      input: { landing: 'index.html', designer: 'use/index.html' }
+      // ADR-001: one HTML entry per page type. The change-log template has no script, so its pages ship no JS.
+      input: { landing: 'index.html', designer: 'use/index.html', updates: 'updates/index.html' }
     }
   },
   test: {

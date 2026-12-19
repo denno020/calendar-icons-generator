@@ -4,8 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Calendar Icons Generator</title>
+    <script>
+      // Pre-paint theme (04 §4.1): put `dark` on <html> before the first paint, so a dark-mode user never sees a light
+      // flash. The legacy rule (02 §9): isDarkMode 'true' is dark, 'false' is light (Q7), absent follows the OS.
+      // platform/theme (WS2) reads and writes the same key; keep the two in step.
+      try {
+        var stored = localStorage.getItem('isDarkMode');
+        var dark =
+          stored === null ? matchMedia('(prefers-color-scheme: dark)').matches : stored === 'true';
+        if (dark) document.documentElement.classList.add('dark');
+      } catch (error) {
+        // Storage can be blocked (privacy modes). The app still starts, in light mode.
+      }
+    </script>
   </head>
   <body>
+    <!-- Designer shell (ADR-001): a client-only SPA, rendered with createRoot. WS5a owns this file. -->
     <div id="root"></div>
+    <script type="module" src="/src/entries/designer.client.tsx"></script>
   </body>
 </html>
