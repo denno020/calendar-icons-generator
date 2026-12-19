@@ -40,14 +40,14 @@ Real rendering, codec, store logic, UI design or marketing content.
 
 ## Status & Handoff (owned by the Integrator)
 - **Inbox:** —
-- **State:** in progress (Integrator session on `migration/main`). **Next: WS0-07** (the rest of 09 §3/§6: zustand, react-colorful, client-zip, clsx, marked, fflate, moment (dev), @axe-core/playwright, @lhci/cli, @cloudflare/vite-plugin, CSS-module typing per WS0-10), then WS0-08, WS0-10, WS0-11…WS0-20. WS0-09 (cf) needs a Cloudflare login: check `cf` auth when you reach it, and if it isn't authenticated, do the rest first and finish "blocked".
+- **State:** in progress (Integrator session on `migration/main`). **Next: WS0-08** (prerender spike), then WS0-10, WS0-11…WS0-20. WS0-09 (cf) needs a Cloudflare login: check `cf` auth when you reach it, and if it isn't authenticated, do the rest first and finish "blocked".
 - **Session notes (for the next Integrator session):**
   - `vp` isn't on the default PATH in agent shells: run `export PATH="$HOME/.local/share/vite-plus/bin:$PATH"` first (it also puts the pinned Node 26.15.1 and pnpm 12.30.1 in front). The local CLI is `node_modules/.bin/vp`.
   - The bundled Vite+ docs for the pinned version are in `node_modules/vite-plus/docs/` (guide/ and config/). Read them before guessing config keys.
   - `vp test` runs Chromium headless through `@vitest/browser-playwright`; browsers are already in `~/Library/Caches/ms-playwright`. Portalled Radix content (Dialog, Sheet, Popover) is outside `render()`'s container: query it with `page` from `vite-plus/test/browser`.
   - `rg` with no path argument reads stdin in a non-TTY shell and hangs: always pass a path (e.g. `rg -n foo .`).
 - **Spike outcomes:** prerender: — · cf: — · CSS Modules: —
-- **Done:** WS0-01, WS0-02, WS0-03, WS0-04, WS0-05, WS0-06
+- **Done:** WS0-01, WS0-02, WS0-03, WS0-04, WS0-05, WS0-06, WS0-07
 - **Deviations:**
   - WS0-01: `rg -i astro` also matches comments in `scripts/orchestrator/` (human-owned, not edited) and the `CONTEXT.md` glossary, which WS0-19 rewrites.
   - WS0-02: Montserrat ships as **two** variable WOFF2 files (`montserrat-latin-wght.woff2` 30 KB, `montserrat-latin-ext-wght.woff2` 60 KB) selected by `unicode-range`, rather than one combined 78 KB file, so English pages load only the latin file. The weight axis is limited to 300–600 (legacy loaded 300/400/600; a 700 request resolves to 600, as it did with Google Fonts).
@@ -61,6 +61,9 @@ Real rendering, codec, store logic, UI design or marketing content.
   - WS0-06: `sonner.tsx` is the one vendored file changed beyond tokens: upstream reads the theme from `next-themes`, which this app doesn't use (it would also write its own `theme` localStorage key). The import is removed and the caller passes `theme`; `next-themes` isn't installed. The file carries a comment saying so.
   - WS0-06: the `@theme inline` token→utility mapping sits in `theme.css` (tokens, WS3) rather than `globals.css`; `globals.css` holds the imports, `@custom-variant dark`, both `@font-face` rules and shadcn's base layer written as plain CSS. Tailwind's sources are limited to `src/components/{ui,kokonutui}` and `src/lib` (`source(none)` + `@source`). Tokens without a shadcn name are `--design-area`, `--design-previews`, `--brand-{light,mid,dark}`, `--brand-gradient`, `--theme-transition-duration`. `--radius` is 0.25rem (Bootstrap 4, as legacy). `--radius-sm` etc. are emitted as real custom properties, so CSS Modules can use them.
   - WS0-06: `src/components/ui/vendored-ui.test.tsx` (browser project) renders every base component, checks `bg-primary` resolves to the brand `#754dc0` and the root font is Montserrat. `.vitest/` (failure screenshots) is git-ignored.
+  - WS0-07: installed per 09 §3/§6. Runtime: `zustand` 5.1, `react-colorful` 5.9, `client-zip` 2.6, `motion` 15.0, `@sentry/browser` 11.28 (OQ-7 default), `clsx` 2.1. Dev: `@cloudflare/vite-plugin` **2.2.0** and `cf` **1.2.0** pinned exactly (beta), `marked` 18, `fflate` 0.8, `@axe-core/playwright` 4.14, `@lhci/cli` 0.18, and `moment` pinned at **2.26.0**, the version legacy's `yarn.lock` resolves, so the oracle formats exactly as production does. `tailwind-merge` isn't installed: shadcn's `cn` package replaces it. The CSS-module typing package is left to the WS0-10 spike.
+  - WS0-07: pnpm 12 blocks build scripts, so `allowBuilds: { workerd: true }` is in `pnpm-workspace.yaml` (workerd's postinstall links its binary). pnpm also added `cf@1.2.0` to `minimumReleaseAgeExclude` because it was published within the release-age window.
+  - WS0-07: the acceptance "the lockfile contains no 09 §5 package except moment" can't hold literally: Vite's own core depends on `postcss`, `cf` and `@cloudflare/vite-plugin` depend on `zod` (via `@cloudflare/config` and `miniflare`), the shadcn CLI on `zod` and `postcss`, and `@lhci/cli` on `lodash`. All are transitive dependencies of build tools and never reach `src/` or a bundle. What holds: no 09 §5 package is a **direct** dependency except `moment` (devDependency), and lint + `check-architecture` keep every banned import out of `src/`. WS0-15 adds a `package.json` direct-dependency check to `check-architecture`.
 - **Requests:** —
 - **Follow-ups:**
   - WS6: `package.json` `version` is `1.2.1` (the legacy release, shown in the footer). Bump it at cutover.
