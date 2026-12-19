@@ -1,0 +1,13 @@
+/* Unlayered, so it beats the layered Tailwind utilities on the vendored Button (ADR-014). */
+.override {
+  background-color: rgb(255 0 0);
+
+  &:hover {
+    background-color: rgb(200 0 0);
+  }
+}
+
+.surface {
+  background-color: var(--background);
+  color: var(--foreground);
+}

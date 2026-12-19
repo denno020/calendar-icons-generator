@@ -9,6 +9,7 @@
     "preview": "vp preview",
     "check": "vp check",
     "test": "vp test",
+    "css-types": "node scripts/css-module-types.ts",
     "prepare": "vp config --no-agent",
     "deploy": "cf deploy"
   },
@@ -43,6 +44,7 @@
     "@vitest/browser-playwright": "5.1.2",
     "cf": "1.2.0",
     "fflate": "^0.8.4",
+    "lightningcss": "1.33.0",
     "marked": "^18.4.2",
     "moment": "2.26.0",
     "playwright": "^1.66.1",

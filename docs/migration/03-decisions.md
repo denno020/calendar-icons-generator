@@ -316,6 +316,28 @@ pixel and text parity. Details are in 07.
   Class names are written camelCase in CSS, with no `localsConvention` transform.
 - **SSR and prerender:** scoped class names must be deterministic and identical across the server and client builds. A build test fails on a hydration mismatch.
 
+**Spike outcome (WS0-10, 2026-12-20): Lightning CSS with a fixed pattern, and typed class names from an in-repo generator (option B).**
+Tried on the WS0 skeleton with Vite+ 1.11.1, Lightning CSS 1.33.0, Tailwind 4.3.5, the vendored shadcn `Button` and `Card`, and the
+Cloudflare plugin present.
+
+| Check | Result |
+|---|---|
+| Config | `css: { transformer: 'lightningcss', lightningcss: { cssModules: { pattern: '[name]_[local]_[hash]' } } }` and `build.cssMinify: 'lightningcss'`. A class `override` in `CascadeProbe.module.css` becomes `CascadeProbe-module_override_u63bdG` |
+| **Deterministic names** | ✅ The same name in the client build, a programmatic SSR build (`build({ build: { ssr } })`) and the dev server. ✅ The same name when built from a different directory: Vite passes `projectRoot` to Lightning CSS, so `[hash]` comes from the root-relative path, and worktrees and CI agree |
+| **`classes.missing` is a type error** | ✅ TS2339 in `vp check`. tsrs resolves `X.module.css.d.ts` (and `X.module.d.css.ts`) ahead of Vite's ambient `*.module.css` declaration. Without a declaration, every class falls back to `string \| undefined` and **nothing fails**, so a missing file has to be caught separately (below) |
+| **Module class beats the vendored utility** | ✅ `<Button className={classes.override}>` renders with the module's red background over `bg-primary`. Unlayered beats layered, with no specificity tricks |
+| **Dark-mode tokens** | ✅ A module rule using `var(--background)` and a vendored `Card` (`bg-card`) both switch when `.dark` is on `<html>` |
+| (A) `vite-css-modules` 1.16.1 | Works on Vite+ (it generated `.d.ts` files during `vp build`), but **rejected**: it replaces Vite's CSS-module handling with its own patched pipeline (risk R4 on a young Vite+), adds 19 packages including `postcss-modules`, generates types only when Vite processes a file (a separate CLI that loads the whole Vite config is needed before `vp check`), and its files carry `@ts-nocheck` |
+| (B) **in-repo generator: chosen** | `scripts/css-module-types.ts`, about 150 lines, using `lightningcss` (a devDependency pinned to **1.33.0**, the version Vite resolves). Class names come from the same compiler as the build. It rejects non-camelCase class names. Vite's CSS pipeline is untouched |
+
+**How it runs:**
+- `pnpm css-types` (`node scripts/css-module-types.ts`) regenerates every declaration and deletes orphans. `--check` fails on a missing, stale or orphaned declaration, or a non-camelCase class. CI runs it before `vp check`.
+- The `cssModuleTypes()` dev plugin rewrites a declaration when its module is saved, added or deleted under `vp dev`.
+- The pre-commit hook regenerates and stages the declarations of staged CSS modules (`--stage`), before `vp check --fix`.
+- **The generated `X.module.css.d.ts` files are committed.** A fresh worktree, the pre-commit hook and the orchestrator's agents then type-check
+  with no generation step, and class-name changes show up in review. Because a missing declaration fails nothing on its own (see above), CI's `--check` is the guard.
+- The guarantees stay under test in `tests/css-modules/CascadeProbe/` (browser project).
+
 ## ADR-015 — Library policy: platform first · **Accepted direction**
 
 See **09** for the full review. Headlines:

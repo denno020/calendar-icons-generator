@@ -112,7 +112,7 @@ bundled and is banned from `src/` by the architecture check, and it's deleted wi
 | `@cloudflare/vite-plugin` | needed by `cf` (it installs the plugin on init/deploy). Confirmed in the WS0 spike |
 | `cf` | Cloudflare CLI (ADR-011). A global or local install, per the spike |
 | `typescript` | editor language service. `vp check` does the type checking |
-| CSS Modules typing: `vite-css-modules` (`generateSourceTypes`) **or** an in-repo generator built on `lightningcss` | typed class names (ADR-014). Chosen in the WS0 spike |
+| CSS Modules typing: `lightningcss` **1.33.0** (exact, the version Vite resolves), used by the in-repo generator `scripts/css-module-types.ts` | typed class names (ADR-014). The WS0-10 spike chose it over `vite-css-modules` |
 | `marked` | change-log Markdown at **build time only** (server bundle). Frontmatter is flat `key: value`, parsed by about 20 lines of typed code (no `yaml`) |
 | `@playwright/test`, `@axe-core/playwright`, Vitest browser provider, `vitest-browser-react` | tests |
 | `fflate` | **tests only:** reading generated zips back in E2E assertions |

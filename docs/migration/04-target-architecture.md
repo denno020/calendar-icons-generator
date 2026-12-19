@@ -75,7 +75,7 @@ Example component folder (ADR-008 / ADR-014):
 src/features/customize/DateSection/
 ├── DateSection.tsx
 ├── DateSection.module.css
-├── DateSection.module.css.d.ts   # generated (typed class names), git-ignored or committed per WS0 spike
+├── DateSection.module.css.d.ts   # generated typed class names, committed (ADR-014: `pnpm css-types`)
 ├── DateSection.test.tsx
 ├── FormatPicker/                 # private sub-component → its own folder
 │   ├── FormatPicker.tsx

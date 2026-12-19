@@ -5,15 +5,24 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite-plus';
 import { playwright } from 'vite-plus/test/browser-playwright';
 import { BANNED_PACKAGES } from './scripts/banned-packages.ts';
+import { cssModuleTypes } from './scripts/css-module-types.ts';
 
 export default defineConfig({
   // Tailwind is here only for the vendored shadcn/Kokonut components (ADR-014).
-  plugins: [react(), tailwindcss(), cloudflare()],
+  // cssModuleTypes rewrites X.module.css.d.ts when a CSS module changes in dev (ADR-014, WS0-10).
+  plugins: [react(), tailwindcss(), cloudflare(), cssModuleTypes()],
   resolve: {
     // Must match "paths" in tsconfig.json (WS0-04).
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) }
   },
+  css: {
+    // ADR-014: Lightning CSS compiles CSS Modules (and lowers nesting). The pattern must stay fixed so the prerendered HTML
+    // and the client bundle agree. `[hash]` is taken from the path relative to the project root, so it's the same on every machine.
+    transformer: 'lightningcss',
+    lightningcss: { cssModules: { pattern: '[name]_[local]_[hash]' } }
+  },
   build: {
+    cssMinify: 'lightningcss',
     rolldownOptions: {
       input: { landing: 'index.html', designer: 'use/index.html' }
     }
@@ -42,6 +51,7 @@ export default defineConfig({
           include: [
             'src/**/*.test.tsx',
             'src/**/*.browser.test.ts',
+            'tests/css-modules/**/*.test.tsx',
             'tests/legacy-oracle/**/*.test.ts'
           ],
           browser: {
@@ -121,6 +131,9 @@ export default defineConfig({
     ]
   },
   staged: {
+    // Regenerate the typed class names of staged CSS modules and stage them, before the check type-checks them.
+    '*.module.css': (files: readonly string[]) =>
+      `node scripts/css-module-types.ts --stage ${files.join(' ')}`,
     '*': 'vp check --fix'
   }
 });
