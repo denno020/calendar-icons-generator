@@ -94,8 +94,10 @@ the brief says so (WS0-09, WS6d-01–03). The production cutover is interactive,
 
 Everything runs on Opus 5.5. The effort per unit is in `plan.ts`, following 10 §3:
 - `xhigh` for WS0, and for reviews of WS1 and WS2;
-- `medium` for WS3 and WS5b;
-- `high` everywhere else.
+- `medium` for the routine units: WS3, WS4, WS5a, WS5b and WS5c;
+- `high` for the rest: WS1, WS2, WS6a, WS6b, WS6cd and the integrator's INT3 and gate audits.
+
+Reviews stay at `high` (`xhigh` for WS1 and WS2) because they are the quality check on every merge.
 
 On a subscription, parallel Opus sessions will reach usage limits. The script detects the limit, waits `--retry-minutes`, and resumes
 the same session, so it just runs slower. Lower `--max-parallel` if you'd rather it went steadily. `status` shows a notional
