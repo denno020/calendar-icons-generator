@@ -129,7 +129,7 @@ An agent may create or modify files **only** in its paths. If it needs to change
 
 | WS | Lead session | Branch | Phase | State | Last merged PR | Blockers |
 |---|---|---|---|---|---|---|
-| WS0 | — | — | 0 | not started | — | — (OQ-1/2/4/6/11/12 answered) |
+| WS0 | Integrator | `migration/main` | 0 | in progress (WS0-01 done) | — | — (OQ-1/2/4/6/11/12 answered) |
 | WS1 | — | `ws/1-rendering` | 1 | not started | — | G0 |
 | WS2 | — | `ws/2-state-platform` | 1 | not started | — | G0 |
 | WS3 | — | `ws/3-design-system` | 1 | not started | — | G0 |

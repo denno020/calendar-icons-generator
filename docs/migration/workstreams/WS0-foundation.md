@@ -40,9 +40,10 @@ Real rendering, codec, store logic, UI design or marketing content.
 
 ## Status & Handoff (owned by the Integrator)
 - **Inbox:** —
-- **State:** not started
+- **State:** in progress (Integrator session on `migration/main`)
 - **Spike outcomes:** prerender: — · cf: — · CSS Modules: —
-- **Done:** —
-- **Deviations:** —
+- **Done:** WS0-01
+- **Deviations:**
+  - WS0-01: `rg -i astro` also matches comments in `scripts/orchestrator/` (human-owned, not edited) and the `CONTEXT.md` glossary, which WS0-19 rewrites.
 - **Requests:** —
 - **Follow-ups:** —
