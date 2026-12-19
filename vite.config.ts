@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import { cloudflare } from '@cloudflare/vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite-plus';
@@ -7,10 +8,15 @@ import { BANNED_PACKAGES } from './scripts/banned-packages.ts';
 
 export default defineConfig({
   // Tailwind is here only for the vendored shadcn/Kokonut components (ADR-014).
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), cloudflare()],
   resolve: {
     // Must match "paths" in tsconfig.json (WS0-04).
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) }
+  },
+  build: {
+    rolldownOptions: {
+      input: { landing: 'index.html', designer: 'use/index.html' }
+    }
   },
   test: {
     projects: [

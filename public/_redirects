@@ -1,0 +1,4 @@
+/change_log            /updates/            301
+/change_log/           /updates/            301
+/change_log/:slug      /updates/:slug/      301
+/change_log/:slug/     /updates/:slug/      301

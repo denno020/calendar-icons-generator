@@ -4,8 +4,11 @@ node_modules/
 # build output
 dist/
 
-# Cloudflare local state
+# Cloudflare: Build Output, generated types, local state and dev secrets
+.cloudflare/
 .wrangler/
+.dev.vars*
+!.dev.vars.example
 
 # test artefacts
 .vitest/
