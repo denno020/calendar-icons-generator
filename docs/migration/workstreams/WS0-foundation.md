@@ -40,7 +40,12 @@ Real rendering, codec, store logic, UI design or marketing content.
 
 ## Status & Handoff (owned by the Integrator)
 - **Inbox:** —
-- **State:** in progress (Integrator session on `migration/main`)
+- **State:** in progress (Integrator session on `migration/main`). **Next: WS0-06** (Tailwind v4, `globals.css` with the Montserrat `@font-face` for both files in `public/fonts/`, `theme.css`, `shadcn init`, `components.json`, base shadcn components), then WS0-07, WS0-08, WS0-10, WS0-11…WS0-20. WS0-09 (cf) needs a Cloudflare login: check `cf` auth when you reach it, and if it isn't authenticated, do the rest first and finish "blocked".
+- **Session notes (for the next Integrator session):**
+  - `vp` isn't on the default PATH in agent shells: run `export PATH="$HOME/.local/share/vite-plus/bin:$PATH"` first (it also puts the pinned Node 26.15.1 and pnpm 12.30.1 in front). The local CLI is `node_modules/.bin/vp`.
+  - The bundled Vite+ docs for the pinned version are in `node_modules/vite-plus/docs/` (guide/ and config/). Read them before guessing config keys.
+  - `vp test` currently fails with "no test files" until WS0-12 adds the first tests; that's expected.
+  - `rg` with no path argument reads stdin in a non-TTY shell and hangs: always pass a path (e.g. `rg -n foo .`).
 - **Spike outcomes:** prerender: — · cf: — · CSS Modules: —
 - **Done:** WS0-01, WS0-02, WS0-03, WS0-04, WS0-05
 - **Deviations:**
@@ -53,4 +58,5 @@ Real rendering, codec, store logic, UI design or marketing content.
   - WS0-05: Oxlint supports both `no-restricted-imports` patterns and `import/no-relative-parent-imports`, so `../` is banned by lint **and** (later) the architecture check. The banned list lives in `scripts/banned-packages.ts` (09 §5 plus the legacy packages 09 §2 removes, such as `react-bootstrap`), shared by the lint config and `check-architecture.ts`. Lint also enables `correctness: 'error'` and the `vite-plus/prefer-vite-plus-imports` rule (catches `vitest` imports). Overrides: moment allowed in `tests/legacy-oracle/**`; `react/only-export-components` off for vendored UI; `typescript/no-base-to-string` off for `scripts/orchestrator/**` (two deliberate `String()` calls; the folder isn't edited). Oxfmt formats CSS (nesting included). `printWidth` stays at Oxfmt's 100 (the legacy config only set the three ADR-013 keys).
   - WS0-05: hooks: `prepare: vp config --no-agent` installs the dispatcher (`core.hooksPath=.vite-hooks/_`, shared by every worktree), `.vite-hooks/pre-commit` runs `vp staged` → `vp check --fix`. Verified with `git hook run pre-commit`: a badly formatted staged file is rewritten in the index, and a staged `moment` import blocks the commit. The dispatcher puts `node_modules/.bin` on PATH, so a worktree needs `pnpm install` before its first commit.
 - **Requests:** —
-- **Follow-ups:** —
+- **Follow-ups:**
+  - WS6: `package.json` `version` is `1.2.1` (the legacy release, shown in the footer). Bump it at cutover.
