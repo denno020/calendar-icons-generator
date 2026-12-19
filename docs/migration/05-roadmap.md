@@ -68,7 +68,7 @@ Start WS1's formatter work (the curated `locale-rules.ts` and the differential t
 - [ ] WS1: **0-pixel diff** against the oracle for the full fixture matrix (07 §3). Format differential test green for the priority locales. Zip naming tests green.
 - [ ] WS2: the codec passes **every** legacy-URL fixture (07 §5). Stores are unit-tested. Legacy localStorage formats round-trip. Font detection is chunked.
 - [ ] WS3: every shared composite is implemented and keyboard-accessible, and shown on the dev playground page in light and dark themes.
-- [ ] WS4: `dist/` contains prerendered `/`, `/updates/` and 8 post pages with correct head tags. Updates pages ship 0 JS. Sitemap, redirects, ads.txt and robots are present. No hydration warnings.
+- [ ] WS4: the build output (ADR-011) contains prerendered `/`, `/updates/` and 8 post pages with correct head tags. Updates pages ship 0 JS. Sitemap, redirects, ads.txt and robots are present. No hydration warnings.
 - [ ] WS6: legacy reference captures, inventories and harvested zips are committed for every state in 11 §3 (WS6a-06). The resemblance tooling works (WS6a-07). S01–S04 checks are green for WS4.
 
 **G2: Feature-complete**

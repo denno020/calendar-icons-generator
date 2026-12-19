@@ -388,16 +388,17 @@ export default defineConfig({
 ```
 
 ```ts
-// cloudflare.config.ts (shape from the cf launch post; the static-asset keys are TO BE CONFIRMED by the WS0-09 spike)
+// cloudflare.config.ts (keys confirmed by the WS0-09 spike, ADR-011)
 import { defineConfig } from 'cf/config';
 
-export default defineConfig(() => ({
+export default defineConfig({
   worker: {
     name: 'calendar-icons-generator',
-    compatibilityDate: '2026-12-01'
-    // assets: { directory: './dist', htmlHandling: 'auto-trailing-slash', notFoundHandling: '404-page' }   ← confirm names
+    compatibilityDate: '2026-12-16',
+    // No directory key: the Vite plugin writes the assets to .cloudflare/output/v1/workers/default/assets/ (scripts/build-output.ts)
+    assets: { htmlHandling: 'auto-trailing-slash', notFoundHandling: '404-page' }
   }
-}));
+});
 ```
 
 ```jsonc

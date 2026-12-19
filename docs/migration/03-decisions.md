@@ -66,8 +66,8 @@ throwaway two-template app.
 Notes for WS4 (the plugin's owner):
 - Do the SSR build with `build({ build: { ssr: 'src/entries/static.server.tsx', outDir: 'node_modules/.tmp/static-pages', copyPublicDir: false } })`.
   The output must sit **inside** the project so Node resolves the externalised `react`/`react-dom`; under `/tmp` the import fails. Import it, render, then delete it.
-- With the Cloudflare plugin, the client build writes to the Build Output directory (`.cloudflare/output/v1/workers/default/assets/` by default; WS0-09
-  records the final location), **not `dist/`**. Emit route pages from the client environment's `generateBundle` (`this.emitFile` with the built template asset as the base) instead of writing to a hard-coded `dist/`.
+- With the Cloudflare plugin, the client build writes to the Build Output directory (`.cloudflare/output/v1/workers/default/assets/`, confirmed
+  by WS0-09 and exported from `scripts/build-output.ts`), **not `dist/`**. Emit route pages from the client environment's `generateBundle` (`this.emitFile` with the built template asset as the base) instead of writing to a hard-coded `dist/`.
 - In dev, register the middleware directly in `configureServer` (not in a returned post-hook) so it runs before the Cloudflare plugin's asset handling.
 - The Cloudflare plugin's own `prerenderWorker` option prerenders inside a Worker for framework SSR. It was considered and isn't needed for an assets-only site.
 
@@ -251,7 +251,7 @@ Trailing slashes everywhere. `sitemap.xml` is generated. `robots.txt` and `ads.t
 - **`cf`** is Cloudflare's new CLI (launched 2026-09-28, **open beta**). It covers the whole Cloudflare API and uses a typed **`cloudflare.config.ts`**
   instead of `wrangler.jsonc`. It's built on the **Cloudflare Vite plugin**, `cf deploy` deploys, and static sites need no config to start.
   Wrangler gets a final "use cf" major version once the beta ends, then 18 months of maintenance.
-- **What's not documented yet** for static assets: the equivalents of `html_handling`, `not_found_handling` and `run_worker_first`, whether
+- **What wasn't documented** when the plan was written (all confirmed by the spike below) for static assets: the equivalents of `html_handling`, `not_found_handling` and `run_worker_first`, whether
   `_redirects`/`_headers` carry over (they're a Workers Static Assets platform feature, so they're expected to), the preview/branch deploy commands,
   custom-domain commands, the CI token variable and the **telemetry opt-out** (it's on by default). The **WS0-09 spike** confirms each of these, plus whether
   Vite+ and the Cloudflare Vite plugin coexist.
@@ -259,6 +259,28 @@ Trailing slashes everywhere. `sitemap.xml` is generated. `robots.txt` and `ads.t
   and remove it when `cf` closes the gap.
 - **Service-worker kill switch (critical):** legacy `next-offline` registered a service worker. Ship a self-unregistering SW at the same URL
   (verify the path in prod; the `next-offline` default is `/service-worker.js`), as described in 08 §2.
+
+**Spike outcome (WS0-09, 2026-12-20): `cf` covers everything the plan needs. No Wrangler fallback.**
+Tried `cf` 1.2.0 with `@cloudflare/vite-plugin` 2.2.0 and Vite+ 1.11.1 on the WS0 skeleton, and checked each result locally and on
+`workers.dev`.
+
+| Check | Confirmed |
+|---|---|
+| (a) **Vite+ and the Cloudflare plugin coexist** | ✅ `cf dev` → "Delegating to vp dev"; `cf build` and `cf deploy` → "Delegating to vp build". `vp dev` runs the Workers runtime: `/use` → 307 `/use/` and unknown paths get `404.html`, as in production. `cf init .` on the skeleton says "Setting up the existing project" and changes nothing (it's already set up). `cf migrate` doesn't apply: there's no Wrangler config |
+| (b) **Static-asset keys** (`worker.assets` in `cloudflare.config.ts`) | `htmlHandling`: `'auto-trailing-slash'` (default), `'force-trailing-slash'`, `'drop-trailing-slash'`, `'none'`. `notFoundHandling`: `'404-page'`, `'single-page-application'`, `'none'` (default). `runWorkerFirst`: `boolean` or path patterns (`!` excludes), default `false`, so it isn't set: there's no Worker script. `basePath` (default `/`). **There's no directory key.** The Vite plugin writes the client build to the Build Output directory **`.cloudflare/output/v1/workers/default/assets/`** and overrides `build.outDir` to do it. That directory is the build output: wherever these docs say `dist/`, they mean it. Its path is exported from `scripts/build-output.ts` |
+| Trailing slashes, verified on `workers.dev` | `/use` → **307** `/use/`. `/use?bg=…&v=2` → 307 `/use/?bg=…&v=2` (the query string survives). `/use/index.html` → 307 `/use/`. `/index.html` → 307 `/`. The platform uses 307, not 301, for these |
+| 404 | `/nope` → 404 with the `404.html` body |
+| (c) **`_redirects` and `_headers`** | ✅ Honoured on `workers.dev` and by `vp preview` (`/change_log/x` and `/change_log/x/` → 301 `/updates/x/`; the `/*` headers are on every response; `/assets/*` is `immutable`). ❌ **`vp dev` ignores both**, because Vite serves `public/` itself. E2E checks for redirects and headers (E4) must run against `vp preview` or a deploy. `_headers` rules also apply to 404 responses, so a missing `/assets/x` 404 is sent with `immutable` |
+| (d) **Previews** | `cf previews deploy [--preview-name <name>]` (the name defaults to the CI or Git branch). It prints JSON with `preview_urls` (`https://<name>-calendar-icons-generator.<subdomain>.workers.dev`) and a per-deployment URL. Previews get `X-Robots-Tag: noindex` automatically. Clean up with `cf previews delete <name> --worker calendar-icons-generator --force`. `cf workers versions create` uploads a version without deploying it. Preview URLs need `previewUrls`, which defaults to `workersDev` |
+| (e) **Custom domain** | Config, not a command: `worker.domains: ['calendariconsgenerator.app']`, or `{ hostname, production, previews }` objects, applied by `cf deploy` (preview uploads use the existing domains). The zone must be on Cloudflare. **Setting `domains` turns the `workersDev` default off**, so add `workersDev: true` to keep the staging URL. Not exercised: it changes DNS, and that's the cutover (08 §5) |
+| (f) **CI** | `CLOUDFLARE_API_TOKEN` (takes precedence over the OAuth login) plus `CLOUDFLARE_ACCOUNT_ID` (or `accountId` in config; a mismatch fails the deploy). In CI and agent sessions, `cf` skips prompts and reports failures as a JSON record on the last stderr line. `--force` skips generated confirmations. `cf deploy` replaces an active traffic split without asking when stdout isn't a terminal. The token's permission set is chosen when WS6d creates it |
+| (g) **Telemetry** | On by default. Off per invocation with `CF_SEND_TELEMETRY=false` or `DO_NOT_TRACK=1` (the Vite plugin also honours `DO_NOT_TRACK`), or per machine with `cf cli telemetry disable` (done on the orchestrator's machine on 2026-12-20). **CI sets both variables.** `cf cli telemetry status` shows the state |
+| **Placeholder deploy** | `cf deploy` → `https://calendar-icons-generator.denno020.workers.dev` (the staging URL in 08 §1) |
+
+Notes:
+- `vp build` exits in under a second with the plugin. `cf deploy --prebuilt` uploads an existing Build Output without rebuilding, and
+  `cf deploy [directory]` uploads a prebuilt assets-only directory.
+- `vp preview` serves the Build Output through the Workers runtime, so it's the closest local match to production (redirects, headers, 404).
 
 ## ADR-012 — Testing · *Recommended default*
 

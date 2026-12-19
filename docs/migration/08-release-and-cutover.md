@@ -3,36 +3,40 @@
 Production today is the legacy Next.js static export on **Netlify** at `https://calendariconsgenerator.app`. The target is
 **Cloudflare Workers static assets, managed with the `cf` CLI** (ADR-011, Accepted). Netlify stays live and untouched as the rollback target until G4.
 
-> **`cf` is in open beta (launched 2026-09-28).** Its static-asset keys, preview commands, CI token variable and telemetry opt-out are
-> **confirmed by the WS0-09 spike**. Anything marked *(confirm)* below is the expected behaviour on the Workers Static Assets platform,
-> not yet verified against `cf`. Under the ADR-011 policy, a missing `cf` capability may fall back to Wrangler **for that one operation only**.
+> **`cf` is in open beta (launched 2026-09-28).** Its static-asset keys, preview commands, CI token variable and telemetry opt-out were
+> **confirmed by the WS0-09 spike (ADR-011)**, and nothing needed a Wrangler fallback. Under the ADR-011 policy, a `cf` capability that goes
+> missing later may fall back to Wrangler **for that one operation only**.
 
 ## 1. Environments
 
 | Env | URL | Deployed from | Purpose |
 |---|---|---|---|
 | Local | `vp dev` (the Cloudflare Vite plugin runs the Workers runtime locally) · `vp preview` | working tree | development, E2E |
-| Preview | per-PR preview URL *(confirm the `cf` preview/version command)* | PRs into `migration/main` | review, E2E smoke |
-| Staging | `<name>.<subdomain>.workers.dev` or `next.calendariconsgenerator.app` | `migration/main` | G3 QA, legacy-URL E2E against real hosting |
+| Preview | per-PR preview URL from `cf previews deploy --preview-name <branch>` (ADR-011) | PRs into `migration/main` | review, E2E smoke |
+| Staging | `https://calendar-icons-generator.denno020.workers.dev` (WS0-09 placeholder) or `next.calendariconsgenerator.app` | `migration/main` | G3 QA, legacy-URL E2E against real hosting |
 | Production | `calendariconsgenerator.app` | `main` (after cutover merge) | live |
 
 ## 2. Hosting configuration (WS6, reviewed by the integrator)
 
 ```ts
-// cloudflare.config.ts (shape per the cf launch post. Static-asset keys: confirm in the WS0-09 spike)
+// cloudflare.config.ts (keys confirmed by the WS0-09 spike, ADR-011)
 import { defineConfig } from 'cf/config';
 
-export default defineConfig(() => ({
+export default defineConfig({
   worker: {
     name: 'calendar-icons-generator',
-    compatibilityDate: '2026-12-01'
-    // Static assets: directory ./dist, trailing-slash HTML handling, 404.html for not-found (confirm key names)
+    compatibilityDate: '2026-12-16',
+    observability: { enabled: true },
+    // No directory key: the Vite plugin writes the assets to .cloudflare/output/v1/workers/default/assets/
+    assets: { htmlHandling: 'auto-trailing-slash', notFoundHandling: '404-page' }
+    // At cutover: domains: ['calendariconsgenerator.app'], plus workersDev: true to keep the staging URL
   }
-}));
+});
 ```
 
-CI deploys with `cf deploy` (non-interactive, JSON output by default) and an API token in a CI secret *(confirm the variable name)*.
-**Turn telemetry off in CI.** `cf` collects it by default, including search query text *(confirm the opt-out flag or variable)*.
+CI deploys with `cf deploy` (non-interactive: prompts are skipped and a failure is a JSON record on the last stderr line). The API token
+goes in the `CLOUDFLARE_API_TOKEN` secret, with `CLOUDFLARE_ACCOUNT_ID` beside it. **Turn telemetry off in CI:** `cf` collects it by default,
+including search query text. Set `CF_SEND_TELEMETRY=false` and `DO_NOT_TRACK=1` on every job.
 
 ```text
 # public/_redirects
@@ -108,7 +112,8 @@ self.addEventListener('activate', (event) => {
 1. Freeze legacy changes. Tag the legacy repo `last-nextjs`.
 2. Merge `migration/main` → `main` in the new repo. CI builds and deploys to production hosting (not yet on the domain).
 3. Attach the custom domain `calendariconsgenerator.app` as a Workers custom domain (the DNS zone must be on Cloudflare; move it ahead of
-   time if it isn't). Use the `cf` domain command if the spike confirmed one, otherwise the dashboard.
+   time if it isn't). With `cf` this is config, not a command: add `domains: ['calendariconsgenerator.app']` (and `workersDev: true` if
+   the staging URL must stay up) to `cloudflare.config.ts` and run `cf deploy` (ADR-011).
 4. Smoke-test production straight away: E1, E3, E4, E5, E6, E8 against the live domain, plus one real r/CalendarIcons link.
 5. In Search Console, submit the new `sitemap.xml` and inspect `/`, `/updates/` and one `/change_log/<slug>/` (it should show the redirect).
 6. Announce it: a change-log post ("Release 2.0.0: rebuilt from the ground up") and an r/CalendarIcons post.

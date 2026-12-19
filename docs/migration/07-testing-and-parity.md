@@ -11,7 +11,7 @@ produces **the same pixels and the same zip**, except for the listed [FIX]es. Ev
 | Canvas parity vs legacy oracle | `vp test`, project `browser` (Vitest browser mode, Playwright Chromium) | every PR | WS1 |
 | Format parity vs moment (oracle only) | `vp test`, project `unit` | every PR (tiers A/B), nightly (all) | WS1 |
 | Component behaviour | `vp test`, project `browser` (+ `vitest-browser-react` or equivalent) | every PR | WS3/WS5 |
-| Build output and SEO | Node test over `dist/` after `vp build` | every PR | WS4 |
+| Build output and SEO | Node test over the build output (ADR-011) after `vp build` | every PR | WS4 |
 | E2E user flows | Playwright (`pnpm e2e`) against `vp preview`; later against staging | every PR (smoke), nightly (full), pre-cutover (staging) | WS6 |
 | Feature coverage and resemblance vs legacy captures (11) | Playwright project `resemblance` (inventory + layout), plus the side-by-side report | PRs (states touched), nightly (all), G2, G3 (staging) | WS6 + UI streams |
 | Accessibility | `@axe-core/playwright` inside E2E | nightly + G3 | WS6 |
@@ -153,7 +153,7 @@ and that the entries are STORE, matching legacy.
 
 ## 9. Build-output and SEO assertions (WS4)
 
-After `vp build`, a Node test checks `dist/`:
+After `vp build`, a Node test checks the build output (`BUILD_ASSETS_DIR` from `scripts/build-output.ts`, ADR-011):
 - `index.html`, `use/index.html`, `updates/index.html` and 8 × `updates/<slug>/index.html` exist.
 - Each has a non-empty `<title>`, meta description, `rel=canonical`, OG tags and exactly one `<h1>`.
 - Landing HTML contains the hero copy and all section headings, so the content really is in the document.

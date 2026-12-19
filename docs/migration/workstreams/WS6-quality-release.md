@@ -32,7 +32,7 @@ generic fonts only.
 |---|---|---|
 | WS6c-01 | Performance: Lighthouse CI on `/`, `/updates/`, `/use/`, plus bundle budgets | 07 §10 met |
 | WS6c-02 | Accessibility: axe on every page and dialog, plus a keyboard-only walkthrough | No serious or critical issues |
-| WS6c-03 | SEO: crawl `dist/` and staging (titles, canonicals, sitemap, robots, 301s, OG) | Clean |
+| WS6c-03 | SEO: crawl the build output (ADR-011) and staging (titles, canonicals, sitemap, robots, 301s, OG) | Clean |
 | WS6c-04 | Cross-browser manual QA (08 §4) on Chrome, Firefox and Safari, plus E22 and the side-by-side report re-run against staging | Signed off |
 
 ## WS6d — Deploy and cutover (Phases 3–4, size M, human-gated)
